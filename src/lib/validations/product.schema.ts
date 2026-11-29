@@ -1,11 +1,6 @@
 import { z } from "zod";
 import { parseDateOnly } from "@/lib/utils/date";
-
-const saleDateSchema = z.iso.date("La fecha es inválida").refine((val) => {
-  const year = Number(val.slice(0, 4));
-  const currentYear = new Date().getFullYear();
-  return year >= currentYear - 10 && year <= currentYear;
-}, `La fecha debe estar entre los últimos 10 años y el año actual`);
+import { dateOnlySchema } from "./common.schema";
 
 // UI - Form
 export const ProductFormSchema = z.object({
@@ -17,7 +12,7 @@ export const ProductFormSchema = z.object({
     .max(400, "El nombre es demasiado largo"),
   url: z.url("URL inválida").optional().or(z.literal("")),
   note: z.string("").trim().max(500, "Máximo 500 caracteres").optional(),
-  saleDate: saleDateSchema,
+  saleDate: dateOnlySchema,
   purchasePrice: z.coerce
     .number("El precio de compra es requerido")
     .positive("El precio de compra debe ser mayor a 0"),
@@ -39,13 +34,13 @@ export const ProductDraftSchema = ProductFormSchema.extend({
 
 // API - Create
 export const CreateProductSchema = ProductFormSchema.extend({
-  saleDate: saleDateSchema.transform(parseDateOnly),
+  saleDate: dateOnlySchema.transform(parseDateOnly),
   saleId: z.string().min(1, "La venta es requerida"),
 });
 
 // API - Update
 export const UpdateProductSchema = ProductFormSchema.partial().extend({
-  saleDate: saleDateSchema.transform(parseDateOnly).optional(),
+  saleDate: dateOnlySchema.transform(parseDateOnly).optional(),
 });
 
 // API - Sale Product Changes (ProductChangesSchema, used on sale update)
