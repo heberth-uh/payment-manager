@@ -9,8 +9,8 @@ import { Pencil, Trash } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { toast } from "sonner";
 import ProductListSection from "@/components/products/ProductListSection";
-import { formatDate } from "@/lib/utils/date";
 import { ErrorState } from "../ui/ErrorState";
+import { formatDateOnly } from "@/lib/utils/date";
 
 function SaleDetails({ id: saleId }: { id: string }) {
   const router = useRouter();
@@ -69,7 +69,7 @@ function SaleDetails({ id: saleId }: { id: string }) {
 
       <div className="mb-2">
         <Label>Fecha de última venta</Label>
-        <p>{formatDate(sale?.lastSaleDate)}</p>
+        <p>{formatDateOnly(sale?.lastSaleDate)}</p>
       </div>
       <ProductListSection
         products={sale?.products || []}

@@ -4,7 +4,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useSales } from "@/contexts/sale/SaleContext";
-import { extractDateOnly } from "@/lib/utils/date";
+import { formatDateOnly } from "@/lib/utils/date";
 import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect } from "react";
@@ -64,11 +64,7 @@ function SalesPage() {
                     {sale?.customer.name}
                     {sale?.customer.lastname && ` ${sale?.customer.lastname}`}
                   </p>
-                  <p>
-                    {sale?.lastSaleDate
-                      ? extractDateOnly(sale.lastSaleDate)
-                      : "-"}
-                  </p>
+                  <p>{formatDateOnly(sale.lastSaleDate)}</p>
                   <div>{sale.status}</div>
                 </Link>
               </li>

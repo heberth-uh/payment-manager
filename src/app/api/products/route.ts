@@ -1,5 +1,6 @@
 import { getServerSession } from "@/lib/get-session";
 import { prisma } from "@/lib/prisma";
+import { syncSaleState } from "@/lib/services/sale";
 import { handleApiError, unauthorizedResponse } from "@/lib/utils/api-error";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
 import { CreateProductSchema } from "@/lib/validations/product.schema";
@@ -47,7 +48,10 @@ export async function POST(request: NextRequest) {
       select: { id: true },
     });
     if (!sale) {
-      return NextResponse.json({ message: "Venta no encontrada" }, { status: 404 });
+      return NextResponse.json(
+        { message: "Venta no encontrada" },
+        { status: 404 },
+      );
     }
 
     // Get calculated fields object
@@ -56,12 +60,18 @@ export async function POST(request: NextRequest) {
       data.purchasePrice,
       data.quantity,
     );
-    const result = await prisma.product.create({
-      data: {
-        ...data,
-        ...storedTotals,
-        userId: session.user.id,
-      },
+
+    // Create product and sync sale state
+    const result = await prisma.$transaction(async (tx) => {
+      const product = await tx.product.create({
+        data: {
+          ...data,
+          ...storedTotals,
+          userId: session.user.id,
+        },
+      });
+      await syncSaleState(tx, data.saleId);
+      return product;
     });
     return NextResponse.json(
       { message: "Product created successfully", data: result },

@@ -1,7 +1,6 @@
-import { Prisma } from "@/generated/prisma/client";
 import { getServerSession } from "@/lib/get-session";
 import { prisma } from "@/lib/prisma";
-import { saleDetailInclude } from "@/lib/services/sale";
+import { saleDetailInclude, syncSaleState } from "@/lib/services/sale";
 import { handleApiError, unauthorizedResponse } from "@/lib/utils/api-error";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
 import { UpdateSaleSchema } from "@/lib/validations/sale.schema";
@@ -133,16 +132,15 @@ export async function PUT(
       }
 
       // Sale update
-      const saleUpdateData: Prisma.SaleUpdateInput = { ...saleData };
-      if (products?.create.length) {
-        saleUpdateData.lastSaleDate = new Date();
-      }
-      if (Object.keys(saleUpdateData).length > 0) {
+      if (Object.keys(saleData).length > 0) {
         await tx.sale.update({
           where: { id, userId: session.user.id },
-          data: saleUpdateData,
+          data: saleData,
         });
       }
+
+      // Sync sale state
+      await syncSaleState(tx, id);
 
       // Return fresh sale data
       return tx.sale.findUniqueOrThrow({

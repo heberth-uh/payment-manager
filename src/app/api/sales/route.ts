@@ -4,7 +4,7 @@ import { handleApiError, unauthorizedResponse } from "@/lib/utils/api-error";
 import { getServerSession } from "@/lib/get-session";
 import { CreateSaleSchema } from "@/lib/validations/sale.schema";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
-import { saleDetailInclude } from "@/lib/services/sale";
+import { saleDetailInclude, syncSaleState } from "@/lib/services/sale";
 
 // Get all sales
 export async function GET(request: NextRequest) {
@@ -84,15 +84,23 @@ export async function POST(request: NextRequest) {
       };
     });
 
-    const result = await prisma.sale.create({
-      data: {
-        ...saleData,
-        userId: session.user.id,
-        ...(products.length > 0 && {
-          products: { create: productsToCreate },
-        }),
-      },
-      include: saleDetailInclude,
+    // Create sale with its products and sync sale state
+    const result = await prisma.$transaction(async (tx) => {
+      const sale = await tx.sale.create({
+        data: {
+          ...saleData,
+          userId: session.user.id,
+          ...(products.length > 0 && {
+            products: { create: productsToCreate },
+          }),
+        },
+        select: { id: true },
+      });
+      await syncSaleState(tx, sale.id);
+      return tx.sale.findUniqueOrThrow({
+        where: { id: sale.id },
+        include: saleDetailInclude,
+      });
     });
     return NextResponse.json(
       { message: "Sale created successfully", data: result },
