@@ -4,6 +4,7 @@ import { handleApiError, unauthorizedResponse } from "@/lib/utils/api-error";
 import { getServerSession } from "@/lib/get-session";
 import { CreateSaleSchema } from "@/lib/validations/sale.schema";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
+import { saleDetailInclude } from "@/lib/services/sale";
 
 // Get all sales
 export async function GET(request: NextRequest) {
@@ -88,10 +89,10 @@ export async function POST(request: NextRequest) {
         ...saleData,
         userId: session.user.id,
         ...(products.length > 0 && {
-            products: { create: productsToCreate },
-          }),
+          products: { create: productsToCreate },
+        }),
       },
-      include: { customer: true, products: true },
+      include: saleDetailInclude,
     });
     return NextResponse.json(
       { message: "Sale created successfully", data: result },

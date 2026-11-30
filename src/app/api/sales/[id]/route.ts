@@ -1,6 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { getServerSession } from "@/lib/get-session";
 import { prisma } from "@/lib/prisma";
+import { saleDetailInclude } from "@/lib/services/sale";
 import { handleApiError, unauthorizedResponse } from "@/lib/utils/api-error";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
 import { UpdateSaleSchema } from "@/lib/validations/sale.schema";
@@ -19,7 +20,7 @@ export async function GET(
     }
 
     const sale = await prisma.sale.findUnique({
-      include: { customer: true, products: true },
+      include: saleDetailInclude,
       where: { id, userId: session?.user.id },
     });
 
@@ -146,7 +147,7 @@ export async function PUT(
       // Return fresh sale data
       return tx.sale.findUniqueOrThrow({
         where: { id, userId: session.user.id },
-        include: { customer: true, products: true },
+        include: saleDetailInclude,
       });
     });
 

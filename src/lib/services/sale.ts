@@ -1,6 +1,12 @@
 import { Prisma } from "@/generated/prisma/client";
 import { getSaleTotals } from "@/lib/utils/saleTotals";
 
+export const saleDetailInclude = {
+  customer: true,
+  products: true,
+  payments: { orderBy: { paymentDate: "desc" } },
+} satisfies Prisma.SaleInclude;
+
 /**
  * Returns the latest date of a given list, or null when it is empty
  */
