@@ -38,7 +38,7 @@ export const CreateSaleSchema = z.object({
 export const UpdateSaleSchema = z.object({
   customerId: z.string().min(1).optional(),
   notes: z.string().max(500).trim().optional(),
-  status: z.enum(["PENDING", "PAID", "CANCELED"]).optional(),
+  canceled: z.boolean().optional(), // true = cancel / false = reactivate
   products: ProductChangesSchema.optional(),
 });
 

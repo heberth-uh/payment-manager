@@ -45,12 +45,20 @@ export async function POST(request: NextRequest) {
     // Verify sale ownership
     const sale = await prisma.sale.findUnique({
       where: { id: data.saleId, userId: session.user.id },
-      select: { id: true },
+      select: { id: true, status: true },
     });
     if (!sale) {
       return NextResponse.json(
         { message: "Venta no encontrada" },
         { status: 404 },
+      );
+    }
+
+    // Business rule: no new products on canceled sales
+    if (sale.status === "CANCELED") {
+      return NextResponse.json(
+        { message: "No se pueden agregar productos a una venta cancelada" },
+        { status: 409 },
       );
     }
 

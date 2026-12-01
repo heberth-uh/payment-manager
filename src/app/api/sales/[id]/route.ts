@@ -55,7 +55,19 @@ export async function PUT(
 
     // Validate the request body
     const parsed = UpdateSaleSchema.parse(body);
-    const { products, ...saleData } = parsed;
+    const { products, canceled, ...saleData } = parsed;
+
+    // Verify sale ownership
+    const currentSale = await prisma.sale.findUnique({
+      where: { id, userId: session.user.id },
+      select: { status: true },
+    });
+    if (!currentSale) {
+      return NextResponse.json(
+        { message: "Venta no encontrada" },
+        { status: 404 },
+      );
+    }
 
     // Verify customer ownership
     if (saleData.customerId) {
@@ -75,13 +87,16 @@ export async function PUT(
       }
     }
 
-    const updatedSale = await prisma.$transaction(async (tx) => {
-      // Verify sale ownership
-      await tx.sale.findUniqueOrThrow({
-        where: { id, userId: session.user.id },
-        select: { id: true },
-      });
+    // Business rule: no new products on canceled sales
+    const willBeCanceled = canceled ?? currentSale.status === "CANCELED";
+    if (willBeCanceled && products?.create.length) {
+      return NextResponse.json(
+        { message: "No se pueden agregar productos a una venta cancelada" },
+        { status: 409 },
+      );
+    }
 
+    const updatedSale = await prisma.$transaction(async (tx) => {
       // Product deletes
       if (products?.deleteIds.length) {
         await tx.product.deleteMany({
@@ -131,11 +146,17 @@ export async function PUT(
         });
       }
 
-      // Sale update
-      if (Object.keys(saleData).length > 0) {
+      // Sale update (reactivating sets PENDING; syncSaleState recalculates it)
+      const saleUpdateData = {
+        ...saleData,
+        ...(canceled !== undefined && {
+          status: canceled ? ("CANCELED" as const) : ("PENDING" as const),
+        }),
+      };
+      if (Object.keys(saleUpdateData).length > 0) {
         await tx.sale.update({
           where: { id, userId: session.user.id },
-          data: saleData,
+          data: saleUpdateData,
         });
       }
 
