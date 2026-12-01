@@ -3,8 +3,8 @@ import { getSaleTotals } from "@/lib/utils/saleTotals";
 
 export const saleDetailInclude = {
   customer: true,
-  products: true,
-  payments: { orderBy: { paymentDate: "desc" } },
+  products: { orderBy: [{ saleDate: "desc" }, { createdAt: "desc" }] },
+  payments: { orderBy: [{ paymentDate: "desc" }, { createdAt: "desc" }] },
 } satisfies Prisma.SaleInclude;
 
 /**

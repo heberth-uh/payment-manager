@@ -30,9 +30,7 @@ export async function GET(request: NextRequest) {
         }),
       },
       include: { customer: true },
-      orderBy: {
-        lastSaleDate: "desc",
-      },
+      orderBy: [{ lastSaleDate: "desc" }, { createdAt: "desc" }],
     });
     return NextResponse.json({ data: sales }, { status: 200 });
   } catch (error) {
