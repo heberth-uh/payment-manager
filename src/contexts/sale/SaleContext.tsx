@@ -14,6 +14,8 @@ import {
 } from "@/lib/validations/product.schema";
 import { productsApi } from "@/lib/api/products";
 import { ActionResult } from "@/lib/types";
+import { CreatePaymentInput } from "@/lib/validations/payment.schema";
+import { paymentsApi } from "@/lib/api/payments";
 
 const SaleContext = createContext<SaleContextType | null>(null);
 
@@ -189,6 +191,48 @@ export function SaleProvider({ children }: { children: React.ReactNode }) {
     [applySale],
   );
 
+  // -----------------------
+  // PAYMENT MANAGEMENT
+  // -----------------------
+
+  // ADD A PAYMENT TO A SALE
+  const addPayment = useCallback(
+    async (
+      data: CreatePaymentInput,
+    ): Promise<ActionResult<SaleWithRelations>> => {
+      setError(null);
+      setIsSubmitting(true);
+      try {
+        const updatedSale = await paymentsApi.create(data);
+        applySale(updatedSale);
+        return { success: true, data: updatedSale };
+      } catch (error) {
+        return { success: false, error: handleClientError(error) };
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [applySale],
+  );
+
+  // REMOVE A PAYMENT TO A SALE
+  const deletePayment = useCallback(
+    async (paymentId: string): Promise<ActionResult<SaleWithRelations>> => {
+      setError(null);
+      setIsSubmitting(true);
+      try {
+        const updatedSale = await paymentsApi.delete(paymentId);
+        applySale(updatedSale);
+        return { success: true, data: updatedSale };
+      } catch (error) {
+        return { success: false, error: handleClientError(error) };
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [applySale],
+  );
+
   return (
     <SaleContext.Provider
       value={{
@@ -205,6 +249,8 @@ export function SaleProvider({ children }: { children: React.ReactNode }) {
         addProduct,
         updateProduct,
         deleteProduct,
+        addPayment,
+        deletePayment,
       }}
     >
       {children}

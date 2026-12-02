@@ -8,6 +8,7 @@ import {
   CreateSaleInput,
   UpdateSaleInput,
 } from "@/lib/validations/sale.schema";
+import { CreatePaymentInput } from "@/lib/validations/payment.schema";
 import type { saleDetailInclude } from "@/lib/services/sale";
 
 // Sale returned by detail endpoints (GET/PUT sale, products, payments)
@@ -45,5 +46,11 @@ export interface SaleContextType {
   ) => Promise<ActionResult<SaleWithRelations>>;
   deleteProduct: (
     productId: string,
+  ) => Promise<ActionResult<SaleWithRelations>>;
+  addPayment: (
+    data: CreatePaymentInput,
+  ) => Promise<ActionResult<SaleWithRelations>>;
+  deletePayment: (
+    paymentId: string,
   ) => Promise<ActionResult<SaleWithRelations>>;
 }
