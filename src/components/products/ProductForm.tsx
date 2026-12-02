@@ -26,6 +26,7 @@ import { ProductOrDraft } from "./types";
 import { useProductDraft } from "@/contexts/product/ProductDraftContext";
 import { getDirtyFields, handleNumberInputChange } from "@/lib/utils/form";
 import ConfirmDialog from "../ui/ConfirmDialog";
+import { calculateProductTotals } from "@/lib/utils/productTotals";
 
 interface ProductFormProps {
   saleId?: string;
@@ -65,9 +66,10 @@ function ProductForm({
   const unitPrice = form.watch("unitPrice") || 0;
   const purchasePrice = form.watch("purchasePrice") || 0;
   const quantity = form.watch("quantity") || 1;
-  const unitProfit = unitPrice - purchasePrice;
-  const totalProfit = unitProfit * quantity;
-  const subtotal = unitPrice * quantity;
+
+  const totals = calculateProductTotals(unitPrice, purchasePrice, quantity);
+  const { subtotal, profit } = totals.storedTotals;
+  const { profitPerUnit } = totals.computedMetrics;
 
   // Reset form with product data
   useEffect(() => {
@@ -231,18 +233,18 @@ function ProductForm({
             </p>
             <p
               className={`text-sm font-bold ${
-                unitProfit < 0 ? "text-destructive" : "text-primary"
+                profitPerUnit < 0 ? "text-destructive" : "text-primary"
               } ${quantity < 2 ? "hidden" : ""}`}
             >
-              ${unitProfit.toFixed(2)}
+              ${profitPerUnit.toFixed(2)}
             </p>
             <p className="text-sm font-medium">Ganancia total</p>
             <p
               className={`text-sm font-bold ${
-                totalProfit < 0 ? "text-destructive" : "text-primary"
+                profit < 0 ? "text-destructive" : "text-primary"
               }`}
             >
-              ${totalProfit.toFixed(2)}
+              ${profit.toFixed(2)}
             </p>
           </div>
           <div className="grid grid-cols-2 gap-6">

@@ -28,11 +28,12 @@ function ProductDetails({
 }: ProductDetailsProps) {
   const { deleteProduct, isSubmitting } = useSales();
   const { deleteProductDraft } = useProductDraft();
-  const { computedMetrics } = calculateProductTotals(
+  const { storedTotals, computedMetrics } = calculateProductTotals(
     product.unitPrice,
     product.purchasePrice,
     product.quantity,
   );
+  const { subtotal, profit } = storedTotals;
   const { profitPerUnit, marginPercent, totalCost } = computedMetrics;
 
   const handleDelete = async () => {
@@ -53,6 +54,7 @@ function ProductDetails({
       toast.success("Producto eliminado");
     }
   };
+
   return (
     <div className="px-4 flex flex-col gap-6 text-sm mb-4 overflow-hidden">
       {closeSheet && (
@@ -135,9 +137,7 @@ function ProductDetails({
         </div>
         <div className="grid grid-cols-2 gap-4">
           <p className="font-semibold text-gray-600">Subtotal de venta</p>
-          <p className="font-bold justify-self-end">
-            ${product.subtotal.toFixed(2)}
-          </p>
+          <p className="font-bold justify-self-end">${subtotal.toFixed(2)}</p>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <p className="font-semibold text-gray-600">Ganancia unitaria</p>
@@ -151,9 +151,7 @@ function ProductDetails({
         <hr />
         <div className="grid grid-cols-2 gap-4">
           <p className="font-semibold text-gray-600">Ganancia total</p>
-          <p className="font-bold justify-self-end">
-            ${product.profit.toFixed(2)}
-          </p>
+          <p className="font-bold justify-self-end">${profit.toFixed(2)}</p>
         </div>
       </div>
       {product.url && (

@@ -4,6 +4,7 @@ import ProductView from "./ProductView";
 import { Button } from "../ui/button";
 import { ProductOrDraft } from "./types";
 import { formatDateOnly } from "@/lib/utils/date";
+import { calculateProductTotals } from "@/lib/utils/productTotals";
 
 interface ProductListSectionProps {
   products: ProductOrDraft[];
@@ -18,6 +19,15 @@ function ProductListSection({
   isDraftMode = false,
   disabled = false,
 }: ProductListSectionProps) {
+  const getProductSubtotal = (product: ProductOrDraft) => {
+    const { storedTotals } = calculateProductTotals(
+      product.unitPrice,
+      product.purchasePrice,
+      product.quantity,
+    );
+    return storedTotals.subtotal.toFixed(2);
+  };
+
   return (
     <div className="mt-6 mb-2 border rounded-sm p-2">
       {products?.length ? (
@@ -70,8 +80,7 @@ function ProductListSection({
                   </div>
                   <div className="w-1/5 text-right">
                     <p className="font-semibold text-sm">
-                      $
-                      {product.subtotal || product.unitPrice * product.quantity}
+                      ${getProductSubtotal(product)}
                     </p>
                     <p className="text-xs">&times;{product.quantity}</p>
                   </div>

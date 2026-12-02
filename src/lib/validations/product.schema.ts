@@ -28,8 +28,6 @@ export const ProductFormSchema = z.object({
 // UI - Draft
 export const ProductDraftSchema = ProductFormSchema.extend({
   id: z.string(),
-  subtotal: z.number().default(0),
-  profit: z.number().default(0),
 });
 
 // API - Create

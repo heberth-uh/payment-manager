@@ -2,11 +2,7 @@
 
 import { Product } from "@/generated/prisma/client";
 import { stripUnchangedFields } from "@/lib/utils/draft";
-import {
-  buildProductDraftPatch,
-  productToDraft,
-} from "@/lib/utils/productDraft";
-import { calculateProductTotals } from "@/lib/utils/productTotals";
+import { productToDraft } from "@/lib/utils/productDraft";
 import {
   ProductDraftData,
   ProductFormData,
@@ -58,12 +54,10 @@ export function ProductDraftProvider({
 
     const create = drafts
       .filter((d) => !seededDrafts.has(d.id))
-      .map(
-        ({ id: _id, subtotal: _subtotal, profit: _profit, ...rest }) => rest,
-      );
+      .map(({ id: _id, ...rest }) => rest);
     const update = [...draftUpdates]
       .filter(([id]) => seededDrafts.has(id))
-      .map(([id, { subtotal: _subtotal, profit: _profit, ...changes }]) => ({
+      .map(([id, changes]) => ({
         id,
         ...changes,
       }));
@@ -77,41 +71,37 @@ export function ProductDraftProvider({
 
   // CREATE DRAFT
   const addProductDraft = useCallback((data: ProductFormData) => {
-    const { storedTotals } = calculateProductTotals(
-      data.unitPrice,
-      data.purchasePrice,
-      data.quantity,
-    );
     setDrafts((prevDrafts) => [
       ...prevDrafts,
-      { ...data, id: crypto.randomUUID(), ...storedTotals },
+      { ...data, id: crypto.randomUUID() },
     ]);
   }, []);
 
   // UPDATE DRAFT
   const updateProductDraft = useCallback(
     (id: string, data: Partial<ProductDraftData>) => {
-      const current = drafts.find((d) => d.id === id);
-      const patch = buildProductDraftPatch(current, data);
-
       setDrafts((prevDrafts) =>
         prevDrafts.map((draft) =>
-          draft.id === id ? { ...draft, ...patch } : draft,
+          draft.id === id ? { ...draft, ...data } : draft,
         ),
       );
 
       setDraftUpdates((prev) => {
+        // New drafts are sent in `create`; only seeded products track patches
         const seeded = seededDrafts.get(id);
         if (!seeded) return prev;
 
+        // Add the new changes to this product's pending patch
         const next = new Map(prev);
         const merged = {
           ...(next.get(id) ?? {}),
-          ...patch,
+          ...data,
         };
 
+        // Drop fields that are back to their original value
         const cleanedPatch = stripUnchangedFields(seeded, merged);
 
+        // Nothing left to change: don't send it in `update`
         if (Object.keys(cleanedPatch).length === 0) {
           next.delete(id);
         } else {
@@ -121,7 +111,7 @@ export function ProductDraftProvider({
         return next;
       });
     },
-    [drafts, seededDrafts],
+    [seededDrafts],
   );
 
   // DELETE DRAFT
