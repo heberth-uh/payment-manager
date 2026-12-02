@@ -1,6 +1,6 @@
 import { getServerSession } from "@/lib/get-session";
 import { prisma } from "@/lib/prisma";
-import { syncSaleState } from "@/lib/services/sale";
+import { saleDetailInclude, syncSaleState } from "@/lib/services/sale";
 import { handleApiError, unauthorizedResponse } from "@/lib/utils/api-error";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
 import { UpdateProductSchema } from "@/lib/validations/product.schema";
@@ -56,7 +56,7 @@ export async function PUT(
     // Validate the request body
     const data = UpdateProductSchema.parse(body);
 
-    // Get existing product
+    // Get and validate existing product
     const existing = await prisma.product.findUnique({
       where: { id, userId: session.user.id },
       select: {
@@ -93,12 +93,15 @@ export async function PUT(
 
     // Update product and sync sale state
     const result = await prisma.$transaction(async (tx) => {
-      const product = await tx.product.update({
+      await tx.product.update({
         where: { id, userId: session.user.id },
         data: updateData,
       });
       await syncSaleState(tx, existing.saleId);
-      return product;
+      return tx.sale.findUniqueOrThrow({
+        where: { id: existing.saleId },
+        include: saleDetailInclude,
+      });
     });
 
     return NextResponse.json({
@@ -137,11 +140,14 @@ export async function DELETE(
 
     // Delete product and sync sale state
     const result = await prisma.$transaction(async (tx) => {
-      const deleted = await tx.product.delete({
+      await tx.product.delete({
         where: { id, userId: session.user.id },
       });
       await syncSaleState(tx, product.saleId);
-      return deleted;
+      return tx.sale.findUniqueOrThrow({
+        where: { id: product.saleId },
+        include: saleDetailInclude,
+      });
     });
     return NextResponse.json({
       message: "Product deleted successfully",

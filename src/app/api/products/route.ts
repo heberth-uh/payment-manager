@@ -1,6 +1,6 @@
 import { getServerSession } from "@/lib/get-session";
 import { prisma } from "@/lib/prisma";
-import { syncSaleState } from "@/lib/services/sale";
+import { saleDetailInclude, syncSaleState } from "@/lib/services/sale";
 import { handleApiError, unauthorizedResponse } from "@/lib/utils/api-error";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
 import { CreateProductSchema } from "@/lib/validations/product.schema";
@@ -71,15 +71,14 @@ export async function POST(request: NextRequest) {
 
     // Create product and sync sale state
     const result = await prisma.$transaction(async (tx) => {
-      const product = await tx.product.create({
-        data: {
-          ...data,
-          ...storedTotals,
-          userId: session.user.id,
-        },
+      await tx.product.create({
+        data: { ...data, ...storedTotals, userId: session.user.id },
       });
       await syncSaleState(tx, data.saleId);
-      return product;
+      return tx.sale.findUniqueOrThrow({
+        where: { id: data.saleId },
+        include: saleDetailInclude,
+      });
     });
     return NextResponse.json(
       { message: "Product created successfully", data: result },

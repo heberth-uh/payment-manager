@@ -1,4 +1,4 @@
-import { SaleWithRelations } from "@/contexts/sale/sale.types";
+import { SaleListItem, SaleWithRelations } from "@/contexts/sale/sale.types";
 import {
   CreateSaleInput,
   UpdateSaleInput,
@@ -7,7 +7,7 @@ import { extractErrorMessage } from "@/lib/utils/client-error";
 
 export const salesApi = {
   // GET ALL
-  async getAll(): Promise<SaleWithRelations[]> {
+  async getAll(): Promise<SaleListItem[]> {
     const response = await fetch("/api/sales");
     if (!response.ok) {
       const message = await extractErrorMessage(

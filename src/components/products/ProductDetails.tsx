@@ -47,7 +47,7 @@ function ProductDetails({
     } else {
       const result = await deleteProduct(product.id);
       if (!result.success) {
-        toast.error("Ocurrió un error al eliminar este producto");
+        toast.error(result.error);
         return;
       }
       toast.success("Producto eliminado");

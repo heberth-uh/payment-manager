@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import { handleClientError } from "@/lib/utils/client-error";
 import { salesApi } from "@/lib/api/sales";
-import { SaleContextType, SaleWithRelations } from "./sale.types";
+import { SaleContextType, SaleListItem, SaleWithRelations } from "./sale.types";
 import {
   CreateSaleInput,
   UpdateSaleInput,
@@ -13,17 +13,22 @@ import {
   UpdateProductInput,
 } from "@/lib/validations/product.schema";
 import { productsApi } from "@/lib/api/products";
-import { Product } from "@/generated/prisma/client";
 import { ActionResult } from "@/lib/types";
 
 const SaleContext = createContext<SaleContextType | null>(null);
 
 export function SaleProvider({ children }: { children: React.ReactNode }) {
-  const [sales, setSales] = useState<SaleWithRelations[]>([]);
+  const [sales, setSales] = useState<SaleListItem[]>([]);
   const [sale, setSale] = useState<SaleWithRelations | null>(null);
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Replace the current sale and its row in the list with fresh server data
+  const applySale = useCallback((updated: SaleWithRelations) => {
+    setSale(updated);
+    setSales((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+  }, []);
 
   // GET ALL
   const getSales = useCallback(async () => {
@@ -92,10 +97,7 @@ export function SaleProvider({ children }: { children: React.ReactNode }) {
 
       try {
         const updatedSale = await salesApi.update(saleId, data);
-        setSale(updatedSale);
-        setSales((prev) =>
-          prev.map((s) => (s.id === saleId ? updatedSale : s)),
-        );
+        applySale(updatedSale);
         return { success: true, data: updatedSale };
       } catch (error) {
         return { success: false, error: handleClientError(error) };
@@ -103,7 +105,7 @@ export function SaleProvider({ children }: { children: React.ReactNode }) {
         setIsSubmitting(false);
       }
     },
-    [],
+    [applySale],
   );
 
   // DELETE
@@ -130,25 +132,22 @@ export function SaleProvider({ children }: { children: React.ReactNode }) {
 
   // ADD A PRODUCT TO A SALE
   const addProduct = useCallback(
-    async (data: CreateProductInput): Promise<ActionResult<Product>> => {
+    async (
+      data: CreateProductInput,
+    ): Promise<ActionResult<SaleWithRelations>> => {
       setError(null);
       setIsSubmitting(true);
       try {
-        const newProduct = await productsApi.create(data);
-
-        setSale((prev) =>
-          prev && prev.id === data.saleId
-            ? { ...prev, products: [...(prev.products || []), newProduct] }
-            : prev,
-        );
-        return { success: true, data: newProduct };
+        const updatedSale = await productsApi.create(data);
+        applySale(updatedSale);
+        return { success: true, data: updatedSale };
       } catch (error) {
         return { success: false, error: handleClientError(error) };
       } finally {
         setIsSubmitting(false);
       }
     },
-    [],
+    [applySale],
   );
 
   // UPDATE A PRODUCT IN A SALE
@@ -156,58 +155,38 @@ export function SaleProvider({ children }: { children: React.ReactNode }) {
     async (
       productId: string,
       data: UpdateProductInput,
-    ): Promise<ActionResult<Product>> => {
+    ): Promise<ActionResult<SaleWithRelations>> => {
       setError(null);
       setIsSubmitting(true);
       try {
-        const updatedProduct = await productsApi.update(productId, data);
-        setSale((prev) =>
-          prev && prev.products?.some((p) => p.id === productId)
-            ? {
-                ...prev,
-                products:
-                  prev.products?.map((p) =>
-                    p.id === productId ? updatedProduct : p,
-                  ) || [],
-              }
-            : prev,
-        );
-        return { success: true, data: updatedProduct };
+        const updatedSale = await productsApi.update(productId, data);
+        applySale(updatedSale);
+        return { success: true, data: updatedSale };
       } catch (error) {
         return { success: false, error: handleClientError(error) };
       } finally {
         setIsSubmitting(false);
       }
     },
-    [],
+    [applySale],
   );
 
   // REMOVE A PRODUCT FROM A SALE
   const deleteProduct = useCallback(
-    async (productId: string): Promise<ActionResult> => {
+    async (productId: string): Promise<ActionResult<SaleWithRelations>> => {
       setError(null);
       setIsSubmitting(true);
       try {
-        const success = await productsApi.delete(productId);
-        if (success) {
-          setSale((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  products:
-                    prev.products?.filter((p) => p.id !== productId) || [],
-                }
-              : prev,
-          );
-        }
-        return { success: true };
+        const updatedSale = await productsApi.delete(productId);
+        applySale(updatedSale);
+        return { success: true, data: updatedSale };
       } catch (error) {
         return { success: false, error: handleClientError(error) };
       } finally {
         setIsSubmitting(false);
       }
     },
-    [],
+    [applySale],
   );
 
   return (

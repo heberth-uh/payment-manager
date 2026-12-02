@@ -1,13 +1,13 @@
-import { Product } from "@/generated/prisma/client";
 import {
   CreateProductInput,
   UpdateProductInput,
 } from "@/lib/validations/product.schema";
 import { extractErrorMessage } from "@/lib/utils/client-error";
+import { SaleWithRelations } from "@/contexts/sale/sale.types";
 
 export const productsApi = {
   // CREATE
-  async create(data: CreateProductInput): Promise<Product> {
+  async create(data: CreateProductInput): Promise<SaleWithRelations> {
     const response = await fetch("/api/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -25,7 +25,10 @@ export const productsApi = {
   },
 
   // UPDATE
-  async update(productId: string, data: UpdateProductInput): Promise<Product> {
+  async update(
+    productId: string,
+    data: UpdateProductInput,
+  ): Promise<SaleWithRelations> {
     const response = await fetch(`/api/products/${productId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -34,7 +37,7 @@ export const productsApi = {
     if (!response.ok) {
       const message = await extractErrorMessage(
         response,
-        "Error al actualizarproducto",
+        "Error al actualizar producto",
       );
       throw new Error(message);
     }
@@ -43,7 +46,7 @@ export const productsApi = {
   },
 
   // DELETE
-  async delete(productId: string): Promise<boolean> {
+  async delete(productId: string): Promise<SaleWithRelations> {
     const response = await fetch(`/api/products/${productId}`, {
       method: "DELETE",
     });
@@ -54,6 +57,7 @@ export const productsApi = {
       );
       throw new Error(message);
     }
-    return true;
+    const result = await response.json();
+    return result.data;
   },
 };

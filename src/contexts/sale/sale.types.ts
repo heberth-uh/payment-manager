@@ -1,4 +1,4 @@
-import { Prisma, Product } from "@/generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import { ActionResult } from "@/lib/types";
 import {
   CreateProductInput,
@@ -8,13 +8,20 @@ import {
   CreateSaleInput,
   UpdateSaleInput,
 } from "@/lib/validations/sale.schema";
+import type { saleDetailInclude } from "@/lib/services/sale";
 
+// Sale returned by detail endpoints (GET/PUT sale, products, payments)
 export type SaleWithRelations = Prisma.SaleGetPayload<{
-  include: { customer: true; products: true };
+  include: typeof saleDetailInclude;
+}>;
+
+// Sale returned by the sales list (GET /api/sales)
+export type SaleListItem = Prisma.SaleGetPayload<{
+  include: { customer: true };
 }>;
 
 export interface SaleContextType {
-  sales: SaleWithRelations[];
+  sales: SaleListItem[];
   sale: SaleWithRelations | null;
   isFetching: boolean;
   isSubmitting: boolean;
@@ -29,10 +36,14 @@ export interface SaleContextType {
     data: UpdateSaleInput,
   ) => Promise<ActionResult<SaleWithRelations>>;
   deleteSale: (saleId: string) => Promise<ActionResult>;
-  addProduct: (data: CreateProductInput) => Promise<ActionResult<Product>>;
+  addProduct: (
+    data: CreateProductInput,
+  ) => Promise<ActionResult<SaleWithRelations>>;
   updateProduct: (
     productId: string,
     data: UpdateProductInput,
-  ) => Promise<ActionResult<Product>>;
-  deleteProduct: (productId: string) => Promise<ActionResult>;
+  ) => Promise<ActionResult<SaleWithRelations>>;
+  deleteProduct: (
+    productId: string,
+  ) => Promise<ActionResult<SaleWithRelations>>;
 }
