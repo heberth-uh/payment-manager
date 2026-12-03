@@ -9,8 +9,10 @@ import { Pencil, Trash } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { toast } from "sonner";
 import ProductListSection from "@/components/products/ProductListSection";
-import { ErrorState } from "../ui/ErrorState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { formatDateOnly } from "@/lib/utils/date";
+import SaleStatusBadge from "./SaleStatusBadge";
+import SaleSummary from "./SaleSummary";
 
 function SaleDetails({ id: saleId }: { id: string }) {
   const router = useRouter();
@@ -38,6 +40,10 @@ function SaleDetails({ id: saleId }: { id: string }) {
     return <ErrorState message={error} onRetry={() => getSale(saleId, true)} />;
   }
 
+  if (isFetching || sale?.id !== saleId) {
+    return <p>Cargando...</p>;
+  }
+
   const handleDeleteSale = async (id: string) => {
     const result = await deleteSale(id);
     if (result.success) {
@@ -48,40 +54,34 @@ function SaleDetails({ id: saleId }: { id: string }) {
     }
   };
 
-  return isFetching ? (
-    <p>Cargando...</p>
-  ) : (
+  return (
     <>
       <div className="flex justify-between items-center">
         <div>
           <Label>Cliente</Label>
           <h1 className="font-semibold text-lg mb-2">
-            {`${sale?.customer?.name ?? ""}${sale?.customer?.lastname ? " " + sale.customer.lastname : ""}`}
+            {`${sale.customer.name ?? ""}${sale.customer.lastname ? " " + sale.customer.lastname : ""}`}
           </h1>
         </div>
         <div>
           <Label>Estado</Label>
-          <div className="bg-gray-200 text-gray-700 text-sm font-semibold px-2 my-2 rounded-md">
-            {sale?.status}
-          </div>
+          <SaleStatusBadge status={sale.status} />
         </div>
       </div>
-
-      <div className="mb-2">
+      <SaleSummary sale={sale} />
+      <div className="mt-4 mb-2">
         <Label>Fecha de última venta</Label>
-        <p>{formatDateOnly(sale?.lastSaleDate)}</p>
+        <p>{formatDateOnly(sale.lastSaleDate)}</p>
       </div>
       <ProductListSection
-        products={sale?.products || []}
+        products={sale.products}
         saleId={saleId}
         disabled={isFetching || isSubmitting}
       />
-
       <div>
         <Label>Notas</Label>
-        <p className="italic text-gray-500">{sale?.notes || "No hay notas"}</p>
+        <p className="italic text-gray-500">{sale.notes || "No hay notas"}</p>
       </div>
-
       <div className="my-6 flex justify-end items-center gap-2">
         <ConfirmDialog
           title="Eliminar venta"

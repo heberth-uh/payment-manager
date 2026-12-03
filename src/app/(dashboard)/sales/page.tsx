@@ -1,6 +1,7 @@
 "use client";
 
 import { PageContainer } from "@/components/layout/PageContainer";
+import SaleStatusBadge from "@/components/sales/SaleStatusBadge";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useSales } from "@/contexts/sale/SaleContext";
@@ -65,7 +66,7 @@ function SalesPage() {
                     {sale?.customer.lastname && ` ${sale?.customer.lastname}`}
                   </p>
                   <p>{formatDateOnly(sale.lastSaleDate)}</p>
-                  <div>{sale.status}</div>
+                  <SaleStatusBadge status={sale.status} />
                 </Link>
               </li>
             ))}
