@@ -8,20 +8,21 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../ui/form";
+} from "@/components/ui/form";
 import { Resolver, useForm } from "react-hook-form";
 import { SaleFormSchema, SaleFormData } from "@/lib/validations/sale.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "../ui/button";
-import { Textarea } from "../ui/textarea";
-import CustomerCombobox from "../customers/CustomerCombobox";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import CustomerCombobox from "@/components/customers/CustomerCombobox";
 import { useSales } from "@/contexts/sale/SaleContext";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import ProductListSection from "../products/ProductListSection";
+import ProductListSection from "@/components/products/ProductListSection";
 import { useProductDraft } from "@/contexts/product/ProductDraftContext";
 import { getDirtyFields } from "@/lib/utils/form";
-import ConfirmDialog from "../ui/ConfirmDialog";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 interface SaleFormProps {
   saleId?: string;
@@ -32,7 +33,8 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
   const router = useRouter();
   const { drafts, loadDraftsFromProducts, getProductChanges } =
     useProductDraft();
-  const { sale, isFetching, getSale, createSale, updateSale } = useSales();
+  const { sale, isFetching, getSale, createSale, updateSale, error } =
+    useSales();
 
   const form = useForm<SaleFormData>({
     resolver: zodResolver(SaleFormSchema) as Resolver<SaleFormData>,
@@ -62,8 +64,12 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
     }
   }, [isEditing, sale, form, isDirty, saleId, loadDraftsFromProducts]);
 
-  if (isEditing && !sale && !isFetching) {
-    return <p>No se encontró la venta</p>;
+  if (isEditing) {
+    if (error)
+      return (
+        <ErrorState message={error} onRetry={() => getSale(saleId!, true)} />
+      );
+    if (isFetching || sale?.id !== saleId) return <p>Cargando...</p>;
   }
 
   const onsubmit = async (data: SaleFormData) => {

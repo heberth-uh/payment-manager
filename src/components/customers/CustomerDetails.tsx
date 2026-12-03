@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ErrorState } from "../ui/ErrorState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Badge } from "@/components/ui/badge";
 
 function CustomerDetails({ id: customerId }: { id: string }) {
@@ -44,22 +44,26 @@ function CustomerDetails({ id: customerId }: { id: string }) {
     );
   }
 
+  if (isFetching || customer?.id !== customerId) {
+    return <p>Cargando...</p>;
+  }
+
   const handleDeleteCustomer = async () => {
     const result = await deleteCustomer(customerId);
     if (result.success) {
       toast.success("Se ha eliminado un cliente");
       router.push("/customers");
     } else {
-      toast.error("No se pudo eliminar el cliente");
+      toast.error(result.error);
     }
   };
 
   const toggleArchiveCustomer = async () => {
     const result = await updateCustomer(customerId, {
-      isActive: !customer?.isActive,
+      isActive: !customer.isActive,
     });
     if (result.success) {
-      const message = customer?.isActive
+      const message = customer.isActive
         ? "Se ha archivado el cliente"
         : "Se ha reactivado el cliente";
       toast.success(message);
@@ -70,32 +74,30 @@ function CustomerDetails({ id: customerId }: { id: string }) {
 
   const dialogDelete = (
     <span>
-      ¿Estás seguro de eliminar a <b>{customer?.name}</b> de tu lista de
+      ¿Estás seguro de eliminar a <b>{customer.name}</b> de tu lista de
       clientes? Esta acción no se puede deshacer.
     </span>
   );
 
   const dialogArchive = (
     <span>
-      <b>{customer?.name}</b> dejará de aparecer en tu lista de clientes. Su
+      <b>{customer.name}</b> dejará de aparecer en tu lista de clientes. Su
       historial se conserva y puedes reactivarlo cuando quieras.
     </span>
   );
 
-  return isFetching ? (
-    <p>Cargando...</p>
-  ) : (
+  return (
     <div className="flex flex-col gap-2">
       <div className="flex justify-between items-center">
         <div>
           <Label>Nombre</Label>
           <h1 className="font-semibold text-lg">
-            {customer?.name}
-            {customer?.lastname && ` ${customer?.lastname}`}
+            {customer.name}
+            {customer.lastname && ` ${customer.lastname}`}
           </h1>
         </div>
         <div className="flex gap-2">
-          {customer?.isActive === false ? (
+          {!customer.isActive ? (
             <Button
               type="button"
               variant="secondary"
@@ -148,7 +150,7 @@ function CustomerDetails({ id: customerId }: { id: string }) {
               <Trash />
             </Button>
           </ConfirmDialog>
-          <Link href={`/customers/edit/${customer?.id}`}>
+          <Link href={`/customers/edit/${customer.id}`}>
             <Button type="button" variant="secondary" size="sm" title="Editar">
               <Pencil />
             </Button>
@@ -158,13 +160,13 @@ function CustomerDetails({ id: customerId }: { id: string }) {
 
       <div className="flex items-center gap-2">
         <Phone className="size-4" />
-        <p>{customer?.phone || "Sin teléfono"}</p>
+        <p>{customer.phone || "Sin teléfono"}</p>
       </div>
       <div className="flex items-center gap-2">
         <MapPin className="size-4" />
-        <p>{customer?.address || "Sin dirección"}</p>
+        <p>{customer.address || "Sin dirección"}</p>
       </div>
-      {customer?.isActive === false && (
+      {!customer.isActive && (
         <Badge variant="destructive" className="mt-2">
           <ArchiveIcon />
           Archivado

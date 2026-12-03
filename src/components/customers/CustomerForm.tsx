@@ -7,18 +7,19 @@ import {
   FormField,
   FormItem,
   FormMessage,
-} from "../ui/form";
+} from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import {
   CustomerFormData,
   CustomerFormSchema,
 } from "@/lib/validations/customer.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Input } from "../ui/input";
-import { Button } from "../ui/button";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useCustomers } from "@/contexts/customer/CustomerContext";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 interface CustomerFormProps {
   customerId?: string;
@@ -27,8 +28,14 @@ interface CustomerFormProps {
 
 function CustomerForm({ customerId, isEditing = false }: CustomerFormProps) {
   const router = useRouter();
-  const { customer, isFetching, getCustomer, createCustomer, updateCustomer } =
-    useCustomers();
+  const {
+    customer,
+    isFetching,
+    getCustomer,
+    createCustomer,
+    updateCustomer,
+    error,
+  } = useCustomers();
 
   const form = useForm<CustomerFormData>({
     resolver: zodResolver(CustomerFormSchema),
@@ -59,8 +66,15 @@ function CustomerForm({ customerId, isEditing = false }: CustomerFormProps) {
     }
   }, [isEditing, customer, customerId, form]);
 
-  if (isEditing && !customer && !isFetching) {
-    return <p>No se encontró el cliente</p>;
+  if (isEditing) {
+    if (error)
+      return (
+        <ErrorState
+          message={error}
+          onRetry={() => getCustomer(customerId!, true)}
+        />
+      );
+    if (isFetching || customer?.id !== customerId) return <p>Cargando...</p>;
   }
 
   const onSubmit = async (data: CustomerFormData) => {

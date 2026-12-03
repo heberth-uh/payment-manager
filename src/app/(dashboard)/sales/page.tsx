@@ -1,5 +1,7 @@
 "use client";
 
+import React, { useEffect } from "react";
+import Link from "next/link";
 import { PageContainer } from "@/components/layout/PageContainer";
 import SaleStatusBadge from "@/components/sales/SaleStatusBadge";
 import { Button } from "@/components/ui/button";
@@ -7,8 +9,6 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { useSales } from "@/contexts/sale/SaleContext";
 import { formatDateOnly } from "@/lib/utils/date";
 import { RefreshCw } from "lucide-react";
-import Link from "next/link";
-import React, { useEffect } from "react";
 
 function SalesPage() {
   const { sales, isFetching, error, getSales } = useSales();
