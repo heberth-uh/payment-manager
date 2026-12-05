@@ -161,11 +161,11 @@ function ProductForm({
   return (
     <Form {...form}>
       <form
-        className="flex flex-col h-full"
+        className="flex flex-col flex-1 min-h-0"
         noValidate
         onKeyDown={handleKeyDown}
       >
-        <div className="flex flex-col gap-4 flex-1 overflow-auto px-4 pb-6">
+        <div className="flex flex-col gap-4 flex-1 min-h-0 overflow-auto px-4 pb-6">
           <FormField
             control={form.control}
             name="name"

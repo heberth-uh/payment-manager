@@ -30,13 +30,12 @@ function ProductListSection({
 
   return (
     <div className="mt-6 mb-2 border rounded-sm p-2">
-      {products?.length ? (
+      {products.length ? (
         <>
           <div className="flex justify-between items-center">
             <h3>Productos ({products.length})</h3>
             <SideSheet
               title="Crear producto"
-              description="Descripción opcional"
               content={(closeSheet) => (
                 <ProductView
                   mode="create"
@@ -70,17 +69,17 @@ function ProductListSection({
                 showCloseButton={false}
               >
                 <div
-                  className={`flex justify-between items-center bg-gray-50 border rounded-sm p-2 cursor-pointer ${disabled ? "pointer-events-none opacity-50" : ""}`}
+                  className={`flex justify-between items-center bg-gray-50 border gap-2 rounded-sm p-2 cursor-pointer ${disabled ? "pointer-events-none opacity-50" : ""}`}
                 >
-                  <div className="w-4/5 space-y-1">
+                  <div className="flex-1 space-y-1">
                     <p className="text-sm line-clamp-1">{product.name}</p>
                     <div className="flex justify-between items-center text-xs italic">
                       <p>{formatDateOnly(product.saleDate)}</p>
                     </div>
                   </div>
-                  <div className="w-1/5 text-right">
+                  <div className="shrink-0 text-right">
                     <p className="font-semibold text-sm">
-                      ${getProductSubtotal(product)}
+                      $ {getProductSubtotal(product)}
                     </p>
                     <p className="text-xs">&times;{product.quantity}</p>
                   </div>
@@ -94,7 +93,6 @@ function ProductListSection({
           <span>No hay productos</span>
           <SideSheet
             title="Crear producto"
-            description="Descripción opcional"
             content={(closeSheet) => (
               <ProductView
                 mode="create"
@@ -104,6 +102,7 @@ function ProductListSection({
               />
             )}
             closeOnInteractOutside={false}
+            showCloseButton={false}
           >
             <Button variant="default" size="sm" disabled={disabled}>
               + Nuevo

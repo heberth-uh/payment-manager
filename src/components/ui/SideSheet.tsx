@@ -48,7 +48,7 @@ export function SideSheet({
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent
         side="bottom"
-        className="h-[90vh]"
+        className="h-auto max-h-[90vh]"
         hideCloseButton={!showCloseButton}
         onInteractOutside={handleOnInteractOutside}
         onEscapeKeyDown={handleOnEscapeKeyDown}
@@ -57,7 +57,9 @@ export function SideSheet({
           <SheetTitle>{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto">{content(closeSheet)}</div>
+        <div className="flex flex-1 min-h-0 flex-col overflow-y-auto">
+          {content(closeSheet)}
+        </div>
         {showFooter && (
           <SheetFooter className="flex-row justify-between gap-2 border-t-2">
             <Button variant="default" onClick={closeSheet} className="grow">

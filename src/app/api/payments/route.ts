@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     // Business rules: no payments on canceled sales, never above the balance
     if (sale.status === "CANCELED") {
       return NextResponse.json(
-        { message: "No se pueden agregar abonos a una venta cancelada" },
+        { message: "No se pueden agregar pagos a una venta cancelada" },
         { status: 409 },
       );
     }
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     if (data.amount > totalBalance) {
       return NextResponse.json(
         {
-          message: `El abono no puede superar el saldo pendiente ($${totalBalance.toFixed(2)})`,
+          message: `El pago no puede superar el saldo pendiente ($${totalBalance.toFixed(2)})`,
         },
         { status: 400 },
       );

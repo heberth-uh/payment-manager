@@ -13,7 +13,7 @@ export const paymentsApi = {
     if (!response.ok) {
       const message = await extractErrorMessage(
         response,
-        "Error al registrar abono",
+        "Error al registrar pago",
       );
       throw new Error(message);
     }
@@ -29,7 +29,7 @@ export const paymentsApi = {
     if (!response.ok) {
       const message = await extractErrorMessage(
         response,
-        "Error al eliminar abono",
+        "Error al eliminar pago",
       );
       throw new Error(message);
     }

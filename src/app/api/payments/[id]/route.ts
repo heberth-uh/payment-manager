@@ -25,7 +25,7 @@ export async function DELETE(
     if (!payment) {
       return NextResponse.json(
         {
-          message: "Abono no encontrado",
+          message: "Pago no encontrado",
         },
         { status: 404 },
       );

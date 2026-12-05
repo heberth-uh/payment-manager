@@ -13,6 +13,8 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { formatDateOnly } from "@/lib/utils/date";
 import SaleStatusBadge from "./SaleStatusBadge";
 import SaleSummary from "./SaleSummary";
+import PaymentListSection from "../payments/PaymentListSection";
+import { getSaleTotals } from "@/lib/utils/saleTotals";
 
 function SaleDetails({ id: saleId }: { id: string }) {
   const router = useRouter();
@@ -43,6 +45,9 @@ function SaleDetails({ id: saleId }: { id: string }) {
   if (isFetching || sale?.id !== saleId) {
     return <p>Cargando...</p>;
   }
+
+  const totals = getSaleTotals(sale);
+  const canAddPayments = sale.status !== "CANCELED" && totals.totalBalance > 0;
 
   const handleDeleteSale = async (id: string) => {
     const result = await deleteSale(id);
@@ -77,6 +82,13 @@ function SaleDetails({ id: saleId }: { id: string }) {
         products={sale.products}
         saleId={saleId}
         disabled={isFetching || isSubmitting}
+      />
+      <PaymentListSection
+        payments={sale.payments}
+        saleId={saleId}
+        balance={totals.totalBalance}
+        disabled={isFetching || isSubmitting}
+        canAdd={canAddPayments}
       />
       <div>
         <Label>Notas</Label>

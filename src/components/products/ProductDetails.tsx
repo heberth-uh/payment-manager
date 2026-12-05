@@ -52,6 +52,7 @@ function ProductDetails({
         return;
       }
       toast.success("Producto eliminado");
+      closeSheet?.();
     }
   };
 
