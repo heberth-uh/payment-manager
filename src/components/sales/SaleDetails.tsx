@@ -18,8 +18,15 @@ import { getSaleTotals } from "@/lib/utils/saleTotals";
 
 function SaleDetails({ id: saleId }: { id: string }) {
   const router = useRouter();
-  const { sale, isFetching, isSubmitting, error, getSale, deleteSale } =
-    useSales();
+  const {
+    sale,
+    isFetching,
+    isSubmitting,
+    error,
+    getSale,
+    updateSale,
+    deleteSale,
+  } = useSales();
 
   useEffect(() => {
     if (saleId) {
@@ -47,7 +54,10 @@ function SaleDetails({ id: saleId }: { id: string }) {
   }
 
   const totals = getSaleTotals(sale);
-  const canAddPayments = sale.status !== "CANCELED" && totals.totalBalance > 0;
+  const isCanceled = sale.status === "CANCELED";
+  const isPaid = sale.status === "PAID";
+  const canAddProducts = !isCanceled;
+  const canAddPayments = !isCanceled && totals.totalBalance > 0;
 
   const handleDeleteSale = async (id: string) => {
     const result = await deleteSale(id);
@@ -55,7 +65,17 @@ function SaleDetails({ id: saleId }: { id: string }) {
       toast.success("Se ha eliminado una venta");
       router.push("/sales");
     } else {
-      toast.error("No se pudo eliminar la venta");
+      toast.error(result.error);
+    }
+  };
+
+  const handleToggleCanceled = async () => {
+    const result = await updateSale(saleId, { canceled: !isCanceled });
+    if (result.success) {
+      const message = isCanceled ? "Venta reactivada" : "Venta cancelada";
+      toast.success(message);
+    } else {
+      toast.error(result.error);
     }
   };
 
@@ -81,20 +101,47 @@ function SaleDetails({ id: saleId }: { id: string }) {
       <ProductListSection
         products={sale.products}
         saleId={saleId}
+        canAdd={canAddProducts}
         disabled={isFetching || isSubmitting}
       />
       <PaymentListSection
         payments={sale.payments}
         saleId={saleId}
         balance={totals.totalBalance}
-        disabled={isFetching || isSubmitting}
         canAdd={canAddPayments}
+        isPaid={isPaid}
+        disabled={isFetching || isSubmitting}
       />
       <div>
         <Label>Notas</Label>
         <p className="italic text-gray-500">{sale.notes || "No hay notas"}</p>
       </div>
+      {/* Actions */}
       <div className="my-6 flex justify-end items-center gap-2">
+        <ConfirmDialog
+          title={"Cancelar venta"}
+          description="La venta dejará de contar como saldo pendiente y no se podrán agregar productos ni pagos. Los pagos se conservan; si devolviste el dinero, elimínalos. Puedes reactivarla después."
+          confirmText="Cancelar venta"
+          cancelText="Regresar"
+          actionConfirm={handleToggleCanceled}
+          isActionDanger={false}
+        >
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            title={isCanceled ? "Reactivar venta" : "Cancelar venta"}
+            disabled={isSubmitting || isFetching}
+            onClick={(e) => {
+              if (isCanceled) {
+                e.preventDefault();
+                handleToggleCanceled();
+              }
+            }}
+          >
+            {isCanceled ? "Reactivar venta" : "Cancelar venta"}
+          </Button>
+        </ConfirmDialog>
         <ConfirmDialog
           title="Eliminar venta"
           description={dialogDescription}

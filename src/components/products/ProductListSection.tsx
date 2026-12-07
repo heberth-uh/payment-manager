@@ -10,6 +10,7 @@ interface ProductListSectionProps {
   products: ProductOrDraft[];
   saleId?: string;
   isDraftMode?: boolean;
+  canAdd?: boolean;
   disabled?: boolean;
 }
 
@@ -17,6 +18,7 @@ function ProductListSection({
   products,
   saleId,
   isDraftMode = false,
+  canAdd = true,
   disabled = false,
 }: ProductListSectionProps) {
   const getProductSubtotal = (product: ProductOrDraft) => {
@@ -47,7 +49,16 @@ function ProductListSection({
               closeOnInteractOutside={false}
               showCloseButton={false}
             >
-              <Button variant="default" size="sm" disabled={disabled}>
+              <Button
+                variant="default"
+                size="sm"
+                disabled={disabled || !canAdd}
+                title={
+                  !canAdd
+                    ? "Reactiva la venta para agregar productos"
+                    : "Agregar un nuevo producto"
+                }
+              >
                 + Nuevo
               </Button>
             </SideSheet>
@@ -104,7 +115,16 @@ function ProductListSection({
             closeOnInteractOutside={false}
             showCloseButton={false}
           >
-            <Button variant="default" size="sm" disabled={disabled}>
+            <Button
+              variant="default"
+              size="sm"
+              disabled={disabled || !canAdd}
+              title={
+                !canAdd
+                  ? "Reactiva la venta para agregar productos"
+                  : "Agregar un nuevo producto"
+              }
+            >
               + Nuevo
             </Button>
           </SideSheet>

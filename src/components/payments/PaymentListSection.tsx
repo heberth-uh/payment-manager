@@ -6,48 +6,60 @@ import PaymentForm from "./PaymentForm";
 import { formatDateOnly } from "@/lib/utils/date";
 import { PAYMENT_METHOD_LABELS } from "@/lib/labels";
 import PaymentDetails from "./PaymentDetails";
+import SaleStatusBadge from "../sales/SaleStatusBadge";
 
 interface PaymentListSectionProps {
   payments: Payment[];
   saleId: string;
   balance: number;
   canAdd?: boolean;
+  isPaid: boolean;
   disabled?: boolean;
 }
 function PaymentListSection({
   payments,
   saleId,
   balance,
-  canAdd = false,
+  canAdd = true,
+  isPaid,
   disabled,
 }: PaymentListSectionProps) {
   return (
-    // TODO: Create a resusable component through products, payments and surcharges.
+    // TODO: Create a reusable component through products, payments and surcharges.
     <div className="mt-6 mb-2 border rounded-sm p-2">
       {payments.length ? (
         <>
           <div className="flex justify-between items-center">
             <h3>Pagos ({payments.length})</h3>
-            <SideSheet
-              title="Registrar pago"
-              content={(closeSheet) => (
-                <PaymentForm
-                  balance={balance}
-                  saleId={saleId}
-                  onClose={closeSheet}
-                />
-              )}
-              closeOnInteractOutside={false}
-              showCloseButton={false}
-            >
-              <Button
-                variant="default"
-                size="sm"
-                disabled={disabled || !canAdd}
+            {isPaid ? (
+              <SaleStatusBadge status="PAID" />
+            ) : (
+              <SideSheet
+                title="Registrar pago"
+                content={(closeSheet) => (
+                  <PaymentForm
+                    balance={balance}
+                    saleId={saleId}
+                    onClose={closeSheet}
+                  />
+                )}
+                closeOnInteractOutside={false}
+                showCloseButton={false}
               >
-                + Nuevo
-              </Button>
-            </SideSheet>
+                <Button
+                  variant="default"
+                  size="sm"
+                  disabled={disabled || !canAdd}
+                  title={
+                    !canAdd
+                      ? "Reactiva la venta para registrar pagos"
+                      : "Registrar un pago"
+                  }
+                >
+                  + Nuevo
+                </Button>
+              </SideSheet>
+            )}
           </div>
           <ul className="mt-2 space-y-2">
             {payments.map((payment) => (
@@ -100,7 +112,16 @@ function PaymentListSection({
             closeOnInteractOutside={false}
             showCloseButton={false}
           >
-            <Button variant="default" size="sm" disabled={disabled || !canAdd}>
+            <Button
+              variant="default"
+              size="sm"
+              disabled={disabled || !canAdd}
+              title={
+                !canAdd
+                  ? "Reactiva la venta para registrar pagos"
+                  : "Registrar un pago"
+              }
+            >
               + Nuevo
             </Button>
           </SideSheet>
