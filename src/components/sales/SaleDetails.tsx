@@ -34,17 +34,6 @@ function SaleDetails({ id: saleId }: { id: string }) {
     }
   }, [saleId, getSale]);
 
-  const dialogDescription = (
-    <span>
-      También se eliminarán todos los <b>pagos</b> asociados.
-      <br />
-      <br />
-      ¿Estás seguro de eliminar esta venta?
-      <br />
-      Esta acción no se puede deshacer.
-    </span>
-  );
-
   if (error) {
     return <ErrorState message={error} onRetry={() => getSale(saleId, true)} />;
   }
@@ -78,6 +67,32 @@ function SaleDetails({ id: saleId }: { id: string }) {
       toast.error(result.error);
     }
   };
+
+  const dialogDescription = (
+    <span>
+      También se eliminarán todos los <b>pagos</b> asociados.
+      <br />
+      <br />
+      ¿Estás seguro de eliminar esta venta?
+      <br />
+      Esta acción no se puede deshacer.
+    </span>
+  );
+
+  const cancelDescription = (
+    <span>
+      La venta dejará de contar como saldo pendiente y no se podrán agregar
+      productos ni pagos. Puedes reactivarla después.
+      {totals.paymentAmount > 0 && (
+        <>
+          <br />
+          <br />
+          Esta venta tiene <b>{totals.paymentAmount.toFixed(2)} en pagos</b>. Si
+          devolviste el dinero, elimínalos.
+        </>
+      )}
+    </span>
+  );
 
   return (
     <>
@@ -120,7 +135,7 @@ function SaleDetails({ id: saleId }: { id: string }) {
       <div className="my-6 flex justify-end items-center gap-2">
         <ConfirmDialog
           title={"Cancelar venta"}
-          description="La venta dejará de contar como saldo pendiente y no se podrán agregar productos ni pagos. Los pagos se conservan; si devolviste el dinero, elimínalos. Puedes reactivarla después."
+          description={cancelDescription}
           confirmText="Cancelar venta"
           cancelText="Regresar"
           actionConfirm={handleToggleCanceled}
