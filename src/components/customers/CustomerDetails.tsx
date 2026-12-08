@@ -118,7 +118,6 @@ function CustomerDetails({ id: customerId }: { id: string }) {
               description={dialogArchive}
               actionConfirm={() => toggleArchiveCustomer()}
               confirmText="Archivar"
-              isActionDanger={false}
             >
               <Button
                 type="button"
@@ -138,6 +137,7 @@ function CustomerDetails({ id: customerId }: { id: string }) {
           )}
           <ConfirmDialog
             title="Eliminar cliente"
+            isActionDanger
             description={dialogDelete}
             actionConfirm={() => handleDeleteCustomer()}
           >

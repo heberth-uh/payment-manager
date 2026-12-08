@@ -139,7 +139,6 @@ function SaleDetails({ id: saleId }: { id: string }) {
           confirmText="Cancelar venta"
           cancelText="Regresar"
           actionConfirm={handleToggleCanceled}
-          isActionDanger={false}
         >
           <Button
             type="button"
@@ -159,6 +158,7 @@ function SaleDetails({ id: saleId }: { id: string }) {
         </ConfirmDialog>
         <ConfirmDialog
           title="Eliminar venta"
+          isActionDanger
           description={dialogDescription}
           confirmText="Eliminar"
           actionConfirm={() => handleDeleteSale(saleId)}

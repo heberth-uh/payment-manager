@@ -191,7 +191,6 @@ function PaymentForm({ saleId, balance, onClose }: PaymentFormProps) {
             actionConfirm={handleOnCancel}
             confirmText="Sí, cancelar"
             cancelText={"Continuar registro"}
-            isActionDanger={false}
           >
             <Button
               type="button"

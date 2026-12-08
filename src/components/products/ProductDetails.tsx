@@ -66,6 +66,7 @@ function ProductDetails({
           <ConfirmDialog
             actionConfirm={handleDelete}
             title="Eliminar producto"
+            isActionDanger
             description="¿Deseas eliminar este producto? Esta acción no se puede deshacer."
             confirmText="Eliminar"
           >

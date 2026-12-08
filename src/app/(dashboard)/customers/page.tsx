@@ -125,6 +125,7 @@ function CustomersPage() {
                   <div className="flex gap-2">
                     <ConfirmDialog
                       title="Eliminar cliente"
+                      isActionDanger
                       description={`¿Estás seguro de eliminar a ${customer.name}? Esta acción no se puede deshacer.`}
                       actionConfirm={() => handleDeleteCustomer(customer.id)}
                     >

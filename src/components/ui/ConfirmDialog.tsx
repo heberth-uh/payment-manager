@@ -28,7 +28,7 @@ function ConfirmDialog({
   confirmText = "Continuar",
   cancelText = "Cancelar",
   actionConfirm,
-  isActionDanger = true
+  isActionDanger = false,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog>
@@ -40,7 +40,10 @@ function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelText}</AlertDialogCancel>
-          <AlertDialogAction className={`${isActionDanger && 'bg-red-600 hover:bg-red-700'}`} onClick={() => actionConfirm?.()}>
+          <AlertDialogAction
+            className={isActionDanger ? "bg-red-600 hover:bg-red-700" : undefined}
+            onClick={() => actionConfirm?.()}
+          >
             {confirmText}
           </AlertDialogAction>
         </AlertDialogFooter>

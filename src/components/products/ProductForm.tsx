@@ -180,7 +180,6 @@ function ProductForm({
                 description="Se quitará de la venta al guardar los cambios."
                 confirmText="Quitar"
                 actionConfirm={handleRemoveDraft}
-                isActionDanger={false}
               >
                 <Button type="button" variant="secondary" size="sm">
                   Quitar
@@ -360,7 +359,6 @@ function ProductForm({
             actionConfirm={handleOnCancel}
             confirmText="Sí, cancelar"
             cancelText={isEditing ? "Seguir editando" : "Seguir creando"}
-            isActionDanger={false}
           >
             <Button
               type="button"

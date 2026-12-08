@@ -176,7 +176,6 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
             actionConfirm={() => router.back()}
             confirmText="Sí, cancelar"
             cancelText={isEditing ? "Seguir editando" : "Seguir creando"}
-            isActionDanger={false}
           >
             <Button
               type="button"

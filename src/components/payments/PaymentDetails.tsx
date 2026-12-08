@@ -31,6 +31,7 @@ function PaymentDetails({ payment, closeSheet }: PaymentDetailsProps) {
         <ConfirmDialog
           actionConfirm={handleDelete}
           title={"Eliminar pago"}
+          isActionDanger
           description="¿Deseas eliminar este pago? Esta acción no se puede deshacer."
           confirmText="Eliminar"
         >
