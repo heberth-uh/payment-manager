@@ -72,8 +72,8 @@ export function ProductDraftProvider({
   // CREATE DRAFT
   const addProductDraft = useCallback((data: ProductFormData) => {
     setDrafts((prevDrafts) => [
-      ...prevDrafts,
       { ...data, id: crypto.randomUUID() },
+      ...prevDrafts,
     ]);
   }, []);
 

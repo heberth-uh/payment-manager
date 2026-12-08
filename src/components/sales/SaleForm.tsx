@@ -143,6 +143,7 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
           saleId={saleId}
           isDraftMode
           disabled={isFetching || form.formState.isSubmitting}
+          canAdd={sale?.status !== "CANCELED"}
         />
         <div className="grid gap-6">
           <FormField
