@@ -67,9 +67,12 @@ function ProductListSection({
             {products.map((product) => (
               <SideSheet
                 key={product.id}
-                title={"Detalles del producto"}
+                title={
+                  isDraftMode ? "Editar producto" : "Detalles del producto"
+                }
                 content={(closeSheet) => (
                   <ProductView
+                    mode={isDraftMode ? "edit" : "view"}
                     saleId={saleId}
                     product={product}
                     isDraftMode={isDraftMode}

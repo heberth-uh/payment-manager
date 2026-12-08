@@ -46,7 +46,8 @@ function ProductForm({
   onCancel,
 }: ProductFormProps) {
   const { addProduct, updateProduct } = useSales();
-  const { addProductDraft, updateProductDraft } = useProductDraft();
+  const { addProductDraft, updateProductDraft, deleteProductDraft } =
+    useProductDraft();
 
   const form = useForm<ProductFormData>({
     resolver: zodResolver(ProductFormSchema) as Resolver<ProductFormData>,
@@ -147,6 +148,12 @@ function ProductForm({
     onCancel?.();
   };
 
+  const handleRemoveDraft = () => {
+    if (!product) return;
+    deleteProductDraft(product.id);
+    onCancel?.();
+  };
+
   // Enter key submits from any input (skips textarea + IME composition).
   // stopPropagation prevents the keydown from reaching the outer SaleForm.
   const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
@@ -166,6 +173,21 @@ function ProductForm({
         onKeyDown={handleKeyDown}
       >
         <div className="flex flex-col gap-4 flex-1 min-h-0 overflow-auto px-4 pb-6">
+          {isDraftMode && isEditing && product && (
+            <div className="flex justify-end">
+              <ConfirmDialog
+                title="Quitar producto"
+                description="Se quitará de la venta al guardar los cambios."
+                confirmText="Quitar"
+                actionConfirm={handleRemoveDraft}
+                isActionDanger={false}
+              >
+                <Button type="button" variant="secondary" size="sm">
+                  Quitar
+                </Button>
+              </ConfirmDialog>
+            </div>
+          )}
           <FormField
             control={form.control}
             name="name"
@@ -176,7 +198,7 @@ function ProductForm({
                   <Input
                     placeholder="Nombre del producto*"
                     {...field}
-                    disabled={form.formState.isSubmitting}
+                    autoFocus={!isEditing}
                   />
                 </FormControl>
                 <FormMessage />
@@ -361,7 +383,13 @@ function ProductForm({
             onClick={handleSave}
             disabled={form.formState.isSubmitting}
           >
-            {form.formState.isSubmitting ? "Guardando" : "Guardar"}
+            {isDraftMode
+              ? isEditing
+                ? "Aplicar"
+                : "Agregar"
+              : form.formState.isSubmitting
+                ? "Guardando"
+                : "Guardar"}
           </Button>
         </div>
       </form>

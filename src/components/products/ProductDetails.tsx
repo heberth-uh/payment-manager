@@ -10,24 +10,20 @@ import { useSales } from "@/contexts/sale/SaleContext";
 import { toast } from "sonner";
 import { formatDateOnly } from "@/lib/utils/date";
 import { ProductOrDraft } from "./types";
-import { useProductDraft } from "@/contexts/product/ProductDraftContext";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
 
 interface ProductDetailsProps {
   product: ProductOrDraft;
   onEdit?: () => void;
-  isDraftMode?: boolean;
   closeSheet?: () => void;
 }
 
 function ProductDetails({
   product,
   onEdit,
-  isDraftMode = false,
   closeSheet,
 }: ProductDetailsProps) {
   const { deleteProduct, isSubmitting } = useSales();
-  const { deleteProductDraft } = useProductDraft();
   const { storedTotals, computedMetrics } = calculateProductTotals(
     product.unitPrice,
     product.purchasePrice,
@@ -43,17 +39,13 @@ function ProductDetails({
       );
       return;
     }
-    if (isDraftMode) {
-      deleteProductDraft(product.id);
-    } else {
-      const result = await deleteProduct(product.id);
-      if (!result.success) {
-        toast.error(result.error);
-        return;
-      }
-      toast.success("Producto eliminado");
-      closeSheet?.();
+    const result = await deleteProduct(product.id);
+    if (!result.success) {
+      toast.error(result.error);
+      return;
     }
+    toast.success("Producto eliminado");
+    closeSheet?.();
   };
 
   return (
@@ -73,14 +65,9 @@ function ProductDetails({
           <Button onClick={onEdit}>Editar</Button>
           <ConfirmDialog
             actionConfirm={handleDelete}
-            title={isDraftMode ? "Quitar producto" : "Eliminar producto"}
-            description={
-              isDraftMode
-                ? undefined
-                : "¿Deseas eliminar este producto? Esta acción no se puede deshacer."
-            }
-            confirmText={isDraftMode ? "Continuar" : "Eliminar"}
-            isActionDanger={!isDraftMode}
+            title="Eliminar producto"
+            description="¿Deseas eliminar este producto? Esta acción no se puede deshacer."
+            confirmText="Eliminar"
           >
             <Button
               type="button"

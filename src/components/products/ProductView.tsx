@@ -27,6 +27,7 @@ function ProductView({
   // Handlers to switch between modes
   const openEdit = () => setActiveMode("edit");
   const openView = () => setActiveMode("view");
+  const leaveEdit = initialMode === "edit" ? closeSheet : openView;
 
   // Create mode
   if (activeMode === "create") {
@@ -47,8 +48,8 @@ function ProductView({
         saleId={saleId}
         product={product}
         isDraftMode={isDraftMode}
-        onCancel={openView}
-        onClose={openView}
+        onCancel={leaveEdit}
+        onClose={leaveEdit}
         isEditing
       />
     );
@@ -65,7 +66,6 @@ function ProductView({
   return (
     <ProductDetails
       product={product}
-      isDraftMode={isDraftMode}
       onEdit={openEdit}
       closeSheet={closeSheet}
     />
