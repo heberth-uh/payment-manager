@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useSales } from "@/contexts/sale/SaleContext";
 import { toast } from "sonner";
+import { useSheetDirty } from "@/components/ui/SideSheet";
 
 interface PaymentFormProps {
   saleId: string;
@@ -42,6 +43,7 @@ function PaymentForm({ saleId, balance, onClose }: PaymentFormProps) {
     },
   });
   const { isDirty } = form.formState;
+  useSheetDirty(isDirty);
 
   const handleSave = form.handleSubmit(async (data) => {
     if (data.amount > balance) {

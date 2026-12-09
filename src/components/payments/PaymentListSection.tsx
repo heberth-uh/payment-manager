@@ -43,7 +43,6 @@ function PaymentListSection({
                     onClose={closeSheet}
                   />
                 )}
-                closeOnInteractOutside={false}
                 showCloseButton={false}
               >
                 <Button
@@ -69,7 +68,6 @@ function PaymentListSection({
                   content={(closeSheet) => (
                     <PaymentDetails payment={payment} closeSheet={closeSheet} />
                   )}
-                  closeOnInteractOutside={false}
                 >
                   <div
                     className={`flex gap-2 bg-gray-50 border rounded-sm p-2 cursor-pointer ${disabled ? "pointer-events-none opacity-50" : ""}`}
@@ -109,7 +107,6 @@ function PaymentListSection({
                 onClose={closeSheet}
               />
             )}
-            closeOnInteractOutside={false}
             showCloseButton={false}
           >
             <Button

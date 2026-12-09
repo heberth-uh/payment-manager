@@ -12,7 +12,9 @@ import {
 } from "@/components/ui/alert-dialog";
 
 interface ConfirmDialogProps {
-  children: React.ReactNode;
+  children?: React.ReactNode; // optional: omit it when opening from code
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   description?: string | React.ReactNode;
   confirmText?: string;
@@ -23,6 +25,8 @@ interface ConfirmDialogProps {
 
 function ConfirmDialog({
   children,
+  open,
+  onOpenChange,
   title,
   description,
   confirmText = "Continuar",
@@ -31,8 +35,8 @@ function ConfirmDialog({
   isActionDanger = false,
 }: ConfirmDialogProps) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {children && <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
@@ -41,7 +45,9 @@ function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelText}</AlertDialogCancel>
           <AlertDialogAction
-            className={isActionDanger ? "bg-red-600 hover:bg-red-700" : undefined}
+            className={
+              isActionDanger ? "bg-red-600 hover:bg-red-700" : undefined
+            }
             onClick={() => actionConfirm?.()}
           >
             {confirmText}

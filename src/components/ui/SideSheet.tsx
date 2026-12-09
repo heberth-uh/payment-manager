@@ -1,3 +1,12 @@
+import {
+  useState,
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -8,7 +17,25 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useState } from "react";
+import ConfirmDialog from "./ConfirmDialog";
+
+// Lets the sheet content report unsaved changes
+const SheetGuardContext = createContext<{
+  setDirty: (dirty: boolean) => void;
+} | null>(null);
+
+/**
+ * Report unsaved changes to the enclosing SideSheet, so closing it asks to discard them
+ *
+ * @param isDirty - whether the content has unsaved changes
+ */
+export function useSheetDirty(isDirty: boolean) {
+  const guard = useContext(SheetGuardContext);
+  useEffect(() => {
+    guard?.setDirty(isDirty);
+    return () => guard?.setDirty(false);
+  }, [guard, isDirty]);
+}
 
 interface SideSheetProps {
   children: React.ReactNode;
@@ -17,7 +44,6 @@ interface SideSheetProps {
   description?: string | React.ReactNode;
   closeText?: string;
   showFooter?: boolean;
-  closeOnInteractOutside?: boolean;
   showCloseButton?: boolean;
 }
 
@@ -28,45 +54,65 @@ export function SideSheet({
   description,
   closeText = "Cerrar",
   showFooter = false,
-  closeOnInteractOutside = true,
   showCloseButton = true,
 }: SideSheetProps) {
   const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const dirtyRef = useRef(false);
 
-  const closeSheet = () => setOpen(false);
+  const setDirty = useCallback((dirty: boolean) => {
+    dirtyRef.current = dirty;
+  }, []);
+  const guard = useMemo(() => ({ setDirty }), [setDirty]);
 
-  const handleOnInteractOutside = (event: Event) => {
-    if (!closeOnInteractOutside) event.preventDefault();
+  // Close without asking (after saving)
+  const closeSheet = () => {
+    dirtyRef.current = false;
+    setOpen(false);
   };
 
-  const handleOnEscapeKeyDown = (event: KeyboardEvent) => {
-    if (!closeOnInteractOutside) event.preventDefault();
+  // Outside click, Esc and the X button land here; ask first if there are unsaved changes
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && dirtyRef.current) {
+      setConfirmOpen(true);
+      return;
+    }
+    setOpen(nextOpen);
   };
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent
         side="bottom"
         className="h-auto max-h-[90vh]"
         hideCloseButton={!showCloseButton}
-        onInteractOutside={handleOnInteractOutside}
-        onEscapeKeyDown={handleOnEscapeKeyDown}
       >
-        <SheetHeader className="pb-0">
-          <SheetTitle>{title}</SheetTitle>
-          {description && <SheetDescription>{description}</SheetDescription>}
-        </SheetHeader>
-        <div className="flex flex-1 min-h-0 flex-col overflow-y-auto">
-          {content(closeSheet)}
-        </div>
-        {showFooter && (
-          <SheetFooter className="flex-row justify-between gap-2 border-t-2">
-            <Button variant="default" onClick={closeSheet} className="grow">
-              {closeText}
-            </Button>
-          </SheetFooter>
-        )}
+        <SheetGuardContext.Provider value={guard}>
+          <SheetHeader className="pb-0">
+            <SheetTitle>{title}</SheetTitle>
+            {description && <SheetDescription>{description}</SheetDescription>}
+          </SheetHeader>
+          <div className="flex flex-1 min-h-0 flex-col overflow-y-auto">
+            {content(closeSheet)}
+          </div>
+          {showFooter && (
+            <SheetFooter className="flex-row justify-between gap-2 border-t-2">
+              <Button variant="default" onClick={closeSheet} className="grow">
+                {closeText}
+              </Button>
+            </SheetFooter>
+          )}
+        </SheetGuardContext.Provider>
+        <ConfirmDialog
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          title="Descartar cambios"
+          description="Los cambios que hiciste se perderán."
+          confirmText="Descartar"
+          cancelText="Seguir editando"
+          actionConfirm={closeSheet}
+        />
       </SheetContent>
     </Sheet>
   );

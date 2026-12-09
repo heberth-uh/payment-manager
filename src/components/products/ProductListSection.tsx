@@ -49,7 +49,6 @@ function ProductListSection({
                   closeSheet={closeSheet}
                 />
               )}
-              closeOnInteractOutside={false}
               showCloseButton={false}
             >
               <Button
@@ -82,7 +81,6 @@ function ProductListSection({
                     closeSheet={closeSheet}
                   />
                 )}
-                closeOnInteractOutside={false}
                 showCloseButton={false}
               >
                 <div
@@ -123,7 +121,6 @@ function ProductListSection({
                 closeSheet={closeSheet}
               />
             )}
-            closeOnInteractOutside={false}
             showCloseButton={false}
           >
             <Button
