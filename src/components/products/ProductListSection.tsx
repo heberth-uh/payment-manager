@@ -1,7 +1,8 @@
 import React from "react";
-import SideSheet from "../ui/SideSheet";
+import SideSheet from "@/components/ui/SideSheet";
 import ProductView from "./ProductView";
-import { Button } from "../ui/button";
+import DraftStatusBadge from "./DraftStatusBadge";
+import { Button } from "@/components/ui/button";
 import { ProductOrDraft } from "./types";
 import { formatDateOnly } from "@/lib/utils/date";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
@@ -12,6 +13,7 @@ interface ProductListSectionProps {
   isDraftMode?: boolean;
   canAdd?: boolean;
   disabled?: boolean;
+  showDraftStatus?: boolean;
 }
 
 function ProductListSection({
@@ -20,6 +22,7 @@ function ProductListSection({
   isDraftMode = false,
   canAdd = true,
   disabled = false,
+  showDraftStatus = false,
 }: ProductListSectionProps) {
   const getProductSubtotal = (product: ProductOrDraft) => {
     const { storedTotals } = calculateProductTotals(
@@ -87,8 +90,13 @@ function ProductListSection({
                 >
                   <div className="flex-1 space-y-1">
                     <p className="text-sm line-clamp-1">{product.name}</p>
-                    <div className="flex justify-between items-center text-xs italic">
-                      <p>{formatDateOnly(product.saleDate)}</p>
+                    <div className="flex gap-2 items-center">
+                      <p className="text-xs italic">
+                        {formatDateOnly(product.saleDate)}
+                      </p>
+                      {showDraftStatus && (
+                        <DraftStatusBadge productId={product.id} />
+                      )}
                     </div>
                   </div>
                   <div className="shrink-0 text-right">

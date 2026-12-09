@@ -23,6 +23,7 @@ interface ProductDraftContextType {
     deleteIds: string[];
     hasChanges: boolean;
   };
+  getDraftStatus: (id: string) => "new" | "edited" | null;
 }
 
 const ProductDraftContext = createContext<ProductDraftContextType | null>(null);
@@ -67,6 +68,13 @@ export function ProductDraftProvider({
     const hasChanges = create.length + update.length + deleteIds.length > 0;
 
     return { create, update, deleteIds, hasChanges };
+  };
+
+  // Pending change of a draft compared to the loaded sale.
+  const getDraftStatus = (id: string): "new" | "edited" | null => {
+    if (!seededDrafts.has(id)) return "new";
+    if (draftUpdates.has(id)) return "edited";
+    return null;
   };
 
   // CREATE DRAFT
@@ -135,6 +143,7 @@ export function ProductDraftProvider({
         deleteProductDraft,
         loadDraftsFromProducts,
         getProductChanges,
+        getDraftStatus,
       }}
     >
       {children}
