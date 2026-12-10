@@ -94,19 +94,21 @@ model Customer {
 // ---------- Sales ----------
 
 model Sale {
-  id              String     @id @default(cuid())
-  status          SaleStatus @default(PENDING)
-  lastSaleDate    DateTime   @default(now())
+  id              String         @id @default(cuid())
+  status          SaleStatus     @default(PENDING)
+  lastSaleDate    DateTime       @default(now())
   lastPaymentDate DateTime?
   notes           String?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  surchargeType   SurchargeType? // null = no surcharge
+  surchargeValue  Float? // $ (PER_PRODUCT, FIXED) or % (PERCENT)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
   // User relation
   userId          String
-  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   // Customer relation
   customerId      String
-  customer        Customer   @relation(fields: [customerId], references: [id], onDelete: NoAction)
+  customer        Customer       @relation(fields: [customerId], references: [id], onDelete: NoAction)
   products        Product[]
   payments        Payment[]
 
@@ -172,4 +174,10 @@ enum PaymentMethod {
   CASH
   CARD
   TRANSFER
+}
+
+enum SurchargeType {
+  PER_PRODUCT
+  PERCENT
+  FIXED
 }
