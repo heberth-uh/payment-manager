@@ -2,7 +2,6 @@
 
 import { Label } from "@radix-ui/react-label";
 import React from "react";
-import { XIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { getURLDomain } from "@/lib/utils/url-helper";
 import ConfirmDialog from "../ui/ConfirmDialog";
@@ -18,11 +17,7 @@ interface ProductDetailsProps {
   closeSheet?: () => void;
 }
 
-function ProductDetails({
-  product,
-  onEdit,
-  closeSheet,
-}: ProductDetailsProps) {
+function ProductDetails({ product, onEdit, closeSheet }: ProductDetailsProps) {
   const { deleteProduct, isSubmitting } = useSales();
   const { storedTotals, computedMetrics } = calculateProductTotals(
     product.unitPrice,
@@ -50,16 +45,6 @@ function ProductDetails({
 
   return (
     <div className="px-4 flex flex-col gap-6 text-sm mb-4 overflow-hidden">
-      {closeSheet && (
-        <button
-          type="button"
-          onClick={closeSheet}
-          aria-label="Cerrar"
-          className="absolute top-4 right-4 rounded-xs opacity-70 hover:opacity-100 focus:outline-hidden"
-        >
-          <XIcon className="size-4" />
-        </button>
-      )}
       {onEdit && (
         <div className="flex gap-2">
           <Button onClick={onEdit}>Editar</Button>
