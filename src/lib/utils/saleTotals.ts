@@ -1,33 +1,71 @@
-import { Payment, Product } from "@/generated/prisma/client";
+import { Payment, Product, Sale } from "@/generated/prisma/client";
 import { round2 } from "./productTotals";
 
-type SaleTotalsInput = {
+type SurchargeInput = Pick<Sale, "surchargeType" | "surchargeValue">;
+
+type SaleTotalsInput = SurchargeInput & {
   products: Pick<Product, "subtotal" | "profit">[];
   payments: Pick<Payment, "amount">[];
 };
 
 /**
- * Calculates sale totals from its products and payments.
- * Note: Surcharges are not implemented yet, so totalAmount equals productAmount.
+ * Calculates sale totals from its products, payments and surcharge.
  *
- * @param sale - object with the sale's products (subtotal, profit) and payments (amount).
+ * @param sale - object with the sale's products (subtotal, profit), payments (amount) and surcharge type and value.
  * @returns amounts and counts, e.g. `{totalAmount: 120, totalBalance: 20, ...}`.
  */
-export function getSaleTotals({ products, payments }: SaleTotalsInput) {
+export function getSaleTotals({
+  products,
+  payments,
+  ...surcharge
+}: SaleTotalsInput) {
   const productAmount = round2(
     products.reduce((sum, p) => sum + p.subtotal, 0),
   );
-  const totalProfit = round2(products.reduce((sum, p) => sum + p.profit, 0));
+  const productProfit = round2(products.reduce((sum, p) => sum + p.profit, 0));
   const paymentAmount = round2(payments.reduce((sum, p) => sum + p.amount, 0));
-  const totalAmount = productAmount;
+
+  // Surcharge has no cost, so it is all profit
+  const surchargeAmount = getSurchargeAmount(
+    surcharge,
+    productAmount,
+    products.length,
+  );
+  const totalAmount = round2(productAmount + surchargeAmount);
 
   return {
     productAmount,
     productCount: products.length,
     paymentAmount,
     paymentCount: payments.length,
+    surchargeAmount,
     totalAmount,
     totalBalance: round2(totalAmount - paymentAmount),
-    totalProfit,
+    totalProfit: round2(productProfit + surchargeAmount),
   };
+}
+
+/**
+ * Calculates the sale surcharge from its type and value.
+ *
+ * @param surcharge - the sale's surcharge type and value (both null when there is none).
+ * @param productAmount - sum of the products subtotals.
+ * @param productCount - number of product lines.
+ * @returns the surcharge amount, rounded to 2 decimals (0 without surcharge).
+ */
+export function getSurchargeAmount(
+  { surchargeType, surchargeValue }: SurchargeInput,
+  productAmount: number,
+  productCount: number,
+) {
+  if (!surchargeType || !surchargeValue) return 0;
+
+  switch (surchargeType) {
+    case "PER_PRODUCT":
+      return round2(surchargeValue * productCount);
+    case "PERCENT":
+      return round2((productAmount * surchargeValue) / 100);
+    case "FIXED":
+      return round2(surchargeValue);
+  }
 }

@@ -23,6 +23,8 @@ export async function POST(request: NextRequest) {
       where: { id: data.saleId, userId: session.user.id },
       select: {
         status: true,
+        surchargeType: true,
+        surchargeValue: true,
         products: { select: { subtotal: true, profit: true } },
         payments: { select: { amount: true } },
       },

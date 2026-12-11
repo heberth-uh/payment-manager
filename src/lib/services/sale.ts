@@ -32,6 +32,8 @@ export async function syncSaleState(
     where: { id: saleId },
     select: {
       status: true,
+      surchargeType: true,
+      surchargeValue: true,
       createdAt: true,
       products: { select: { subtotal: true, profit: true, saleDate: true } },
       payments: { select: { amount: true, paymentDate: true } },
