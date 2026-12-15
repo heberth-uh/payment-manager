@@ -200,6 +200,7 @@ function ProductForm({
                     placeholder="Nombre del producto*"
                     {...field}
                     autoFocus={!isEditing}
+                    disabled={form.formState.isSubmitting}
                   />
                 </FormControl>
                 <FormMessage />
