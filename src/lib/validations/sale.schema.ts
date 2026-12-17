@@ -61,15 +61,34 @@ function validateSurcharge(data: SurchargeFields, ctx: z.RefinementCtx) {
 }
 
 // UI - Form
-export const SaleFormSchema = z.object({
-  notes: z
-    .string()
-    .max(500, "Las notas no pueden exceder 500 caracteres")
-    .trim()
-    .optional(),
-  customerId: z.string().min(1, "El cliente es requerido"),
-  products: z.array(ProductDraftSchema).default([]),
-});
+export const SaleFormSchema = z
+  .object({
+    notes: z
+      .string()
+      .max(500, "Las notas no pueden exceder 500 caracteres")
+      .trim()
+      .optional(),
+    surchargeType: z.enum([...Object.values(SurchargeType), "NONE"]),
+    surchargeValue: z.number().optional(),
+    customerId: z.string().min(1, "El cliente es requerido"),
+    products: z.array(ProductDraftSchema).default([]),
+  })
+  .superRefine(({ surchargeType, surchargeValue }, ctx) => {
+    if (surchargeType === "NONE") return;
+    if (!surchargeValue || surchargeValue <= 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["surchargeValue"],
+        message: "El recargo debe ser mayor a 0",
+      });
+    } else if (surchargeType === "PERCENT" && surchargeValue > 100) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["surchargeValue"],
+        message: "El porcentaje no puede ser mayor a 100",
+      });
+    }
+  });
 
 // API - Create
 export const CreateSaleSchema = z

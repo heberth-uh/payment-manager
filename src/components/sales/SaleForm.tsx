@@ -14,15 +14,34 @@ import { SaleFormSchema, SaleFormData } from "@/lib/validations/sale.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import CustomerCombobox from "@/components/customers/CustomerCombobox";
 import { useSales } from "@/contexts/sale/SaleContext";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import ProductListSection from "@/components/products/ProductListSection";
 import { useProductDraft } from "@/contexts/product/ProductDraftContext";
-import { getDirtyFields } from "@/lib/utils/form";
+import { getDirtyFields, handleNumberInputChange } from "@/lib/utils/form";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { ErrorState } from "@/components/ui/ErrorState";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Info } from "lucide-react";
+import { SURCHARGE_TYPE_HINTS, SURCHARGE_TYPE_LABELS } from "@/lib/labels";
+import { getSurchargeAmount } from "@/lib/utils/saleTotals";
+import { calculateProductTotals } from "@/lib/utils/productTotals";
+import { PopoverDescription, PopoverTitle } from "@radix-ui/react-popover";
+import { Label } from "../ui/label";
 
 interface SaleFormProps {
   saleId?: string;
@@ -40,11 +59,14 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
     resolver: zodResolver(SaleFormSchema) as Resolver<SaleFormData>,
     defaultValues: {
       customerId: "",
+      surchargeType: "NONE",
+      surchargeValue: undefined,
       notes: "",
       products: [],
     },
   });
   const { isDirty } = form.formState;
+  const surchargeType = form.watch("surchargeType");
 
   // Fetch sale data when in editing mode
   useEffect(() => {
@@ -58,6 +80,8 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
     if (isEditing && sale?.id === saleId && !isDirty) {
       form.reset({
         customerId: sale?.customerId || "",
+        surchargeType: sale?.surchargeType ?? "NONE",
+        surchargeValue: sale?.surchargeValue ?? undefined,
         notes: sale?.notes || "",
       });
       loadDraftsFromProducts(sale?.products || []);
@@ -72,6 +96,37 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
     if (isFetching || sale?.id !== saleId) return <p>Cargando...</p>;
   }
 
+  // Form "NONE" means no surcharge: the API store it as null
+  const toApiSurcharge = (data: SaleFormData) => {
+    return data.surchargeType === "NONE"
+      ? { surchargeType: null, surchargeValue: null }
+      : {
+          surchargeType: data.surchargeType,
+          surchargeValue: data.surchargeValue,
+        };
+  };
+
+  // Live totals from drafts and the current surcharge
+  const productAmount = drafts.reduce(
+    (sum, d) =>
+      sum +
+      calculateProductTotals(d.unitPrice, d.purchasePrice, d.quantity)
+        .storedTotals.subtotal,
+    0,
+  );
+
+  const surchargeAmount =
+    surchargeType === "NONE"
+      ? 0
+      : getSurchargeAmount(
+          {
+            surchargeType,
+            surchargeValue: form.watch("surchargeValue") ?? null,
+          },
+          productAmount,
+          drafts.length,
+        );
+
   const onsubmit = async (data: SaleFormData) => {
     if (isEditing && saleId) {
       // Edit
@@ -81,9 +136,15 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
         return;
       }
 
-      const changedData = getDirtyFields(form, data);
+      const { surchargeType, surchargeValue, ...changedData } = getDirtyFields(
+        form,
+        data,
+      );
+      const surchargeChanged =
+        surchargeType !== undefined || surchargeValue !== undefined;
       const saleData = {
         ...changedData,
+        ...(surchargeChanged && toApiSurcharge(data)),
         products: {
           create: productChanges.create,
           update: productChanges.update,
@@ -102,6 +163,7 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
       // Create
       const saleData = {
         ...data,
+        ...toApiSurcharge(data),
         products: getProductChanges().create,
       };
       const result = await createSale(saleData);
@@ -147,6 +209,121 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
           showDraftStatus={isEditing}
         />
         <div className="grid gap-6">
+          <div className="grid gap-2">
+            {/* Label and info for both fields */}
+            <div className="flex items-center gap-1">
+              <Label>Recargo</Label>
+              {surchargeType !== "NONE" && (
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="Cómo funciona el recargo"
+                      className="text-muted-foreground"
+                    >
+                      <Info className="size-3.5" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    className="text-xs w-64 py-2 space-y-1"
+                  >
+                    <PopoverTitle className="font-semibold">
+                      {SURCHARGE_TYPE_LABELS[surchargeType]}
+                    </PopoverTitle>
+                    <PopoverDescription>
+                      {SURCHARGE_TYPE_HINTS[surchargeType]}
+                    </PopoverDescription>
+                  </PopoverContent>
+                </Popover>
+              )}
+            </div>
+            <div
+              className={`grid gap-2 ${surchargeType !== "NONE" ? "grid-cols-2" : ""}`}
+            >
+              <FormField
+                control={form.control}
+                name="surchargeType"
+                render={({ field }) => (
+                  <FormItem>
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={isFetching || form.formState.isSubmitting}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="NONE">Ninguno</SelectItem>
+                        {Object.entries(SURCHARGE_TYPE_LABELS).map(
+                          ([value, label]) => (
+                            <SelectItem key={value} value={value}>
+                              {label}
+                            </SelectItem>
+                          ),
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+              {surchargeType !== "NONE" && (
+                <FormField
+                  control={form.control}
+                  name="surchargeValue"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="relative">
+                        {surchargeType !== "PERCENT" && (
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                            $
+                          </span>
+                        )}
+                        <FormControl>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            inputMode="decimal"
+                            placeholder="0.00"
+                            className={
+                              surchargeType === "PERCENT" ? "pr-8" : "pl-7"
+                            }
+                            {...field}
+                            value={field.value ?? ""}
+                            onChange={handleNumberInputChange(field.onChange)}
+                            disabled={isFetching || form.formState.isSubmitting}
+                          />
+                        </FormControl>
+                        {surchargeType === "PERCENT" && (
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                            %
+                          </span>
+                        )}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+            </div>
+            {drafts.length > 0 && (
+              <div className="text-sm space-y-1 border-t pt-2">
+                {surchargeAmount > 0 && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Recargo</span>
+                    <span>$ {surchargeAmount.toFixed(2)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between font-semibold">
+                  <span>Total</span>
+                  <span>$ {(productAmount + surchargeAmount).toFixed(2)}</span>
+                </div>
+              </div>
+            )}
+          </div>
           <FormField
             control={form.control}
             name="notes"
