@@ -41,6 +41,7 @@ export function getSaleTotals({
     surchargeAmount,
     totalAmount,
     totalBalance: round2(totalAmount - paymentAmount),
+    productProfit,
     totalProfit: round2(productProfit + surchargeAmount),
   };
 }
