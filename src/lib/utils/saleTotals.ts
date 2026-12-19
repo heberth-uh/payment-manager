@@ -1,5 +1,6 @@
 import { Payment, Product, Sale } from "@/generated/prisma/client";
 import { round2 } from "./productTotals";
+import { SURCHARGE_TYPE_LABELS } from "@/lib/labels";
 
 type SurchargeInput = Pick<Sale, "surchargeType" | "surchargeValue">;
 
@@ -70,3 +71,25 @@ export function getSurchargeAmount(
       return round2(surchargeValue);
   }
 }
+
+/**
+ * Short detail of how the surcharge is applied, e.g. "10%" or "$5.00 × 3"
+ *
+ * @param surcharge - the sale's surcharge type and value (both null when there is none).
+ * @param productCount - number of product lines
+ * @returns the detail text, or an empty string without surcharge
+ */
+export const getSurchargeDetail = (
+  { surchargeType, surchargeValue }: SurchargeInput,
+  productCount: number,
+) => {
+  if (!surchargeType || !surchargeValue) return "";
+  switch (surchargeType) {
+    case "PER_PRODUCT":
+      return `$${surchargeValue.toFixed(2)} × ${productCount}`;
+    case "PERCENT":
+      return `${surchargeValue}%`;
+    case "FIXED":
+      return SURCHARGE_TYPE_LABELS.FIXED.toLowerCase();
+  }
+};

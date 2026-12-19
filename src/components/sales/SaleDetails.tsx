@@ -14,7 +14,7 @@ import { formatDateOnly } from "@/lib/utils/date";
 import SaleStatusBadge from "./SaleStatusBadge";
 import SaleSummary from "./SaleSummary";
 import PaymentListSection from "../payments/PaymentListSection";
-import { getSaleTotals } from "@/lib/utils/saleTotals";
+import { getSaleTotals, getSurchargeDetail } from "@/lib/utils/saleTotals";
 
 function SaleDetails({ id: saleId }: { id: string }) {
   const router = useRouter();
@@ -108,7 +108,10 @@ function SaleDetails({ id: saleId }: { id: string }) {
           <SaleStatusBadge status={sale.status} />
         </div>
       </div>
-      <SaleSummary sale={sale} />
+      <SaleSummary
+        totals={totals}
+        surchargeDetail={getSurchargeDetail(sale, sale.products.length)}
+      />
       <div className="mt-4 mb-2">
         <Label>Fecha de última venta</Label>
         <p>{formatDateOnly(sale.lastSaleDate)}</p>

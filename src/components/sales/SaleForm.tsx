@@ -36,12 +36,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { Info } from "lucide-react";
 import { SURCHARGE_TYPE_HINTS, SURCHARGE_TYPE_LABELS } from "@/lib/labels";
-import { getSurchargeAmount } from "@/lib/utils/saleTotals";
+import { getSaleTotals, getSurchargeDetail } from "@/lib/utils/saleTotals";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
 import { PopoverDescription, PopoverTitle } from "@radix-ui/react-popover";
-import { Label } from "../ui/label";
+import SaleSummary from "./SaleSummary";
 
 interface SaleFormProps {
   saleId?: string;
@@ -99,33 +100,28 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
   // Form "NONE" means no surcharge: the API store it as null
   const toApiSurcharge = (data: SaleFormData) => {
     return data.surchargeType === "NONE"
-      ? { surchargeType: null, surchargeValue: null }
+      ? {
+          surchargeType: null,
+          surchargeValue: null,
+        }
       : {
           surchargeType: data.surchargeType,
           surchargeValue: data.surchargeValue,
         };
   };
 
-  // Live totals from drafts and the current surcharge
-  const productAmount = drafts.reduce(
-    (sum, d) =>
-      sum +
-      calculateProductTotals(d.unitPrice, d.purchasePrice, d.quantity)
-        .storedTotals.subtotal,
-    0,
-  );
-
-  const surchargeAmount =
-    surchargeType === "NONE"
-      ? 0
-      : getSurchargeAmount(
-          {
-            surchargeType,
-            surchargeValue: form.watch("surchargeValue") ?? null,
-          },
-          productAmount,
-          drafts.length,
-        );
+  // Live totals from the drafts, the form surcharge and the saved payments
+  const surcharge = toApiSurcharge(form.watch());
+  const liveTotals = getSaleTotals({
+    products: drafts.map(
+      (d) =>
+        calculateProductTotals(d.unitPrice, d.purchasePrice, d.quantity)
+          .storedTotals,
+    ),
+    payments: sale?.payments ?? [],
+    surchargeType: surcharge.surchargeType,
+    surchargeValue: surcharge.surchargeValue ?? null,
+  });
 
   const onsubmit = async (data: SaleFormData) => {
     if (isEditing && saleId) {
@@ -310,18 +306,17 @@ function SaleForm({ saleId, isEditing = false }: SaleFormProps) {
               )}
             </div>
             {drafts.length > 0 && (
-              <div className="text-sm space-y-1 border-t pt-2">
-                {surchargeAmount > 0 && (
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Recargo</span>
-                    <span>$ {surchargeAmount.toFixed(2)}</span>
-                  </div>
+              <SaleSummary
+                totals={liveTotals}
+                surchargeDetail={getSurchargeDetail(
+                  {
+                    surchargeType: surcharge.surchargeType,
+                    surchargeValue: surcharge.surchargeValue ?? null,
+                  },
+                  drafts.length,
                 )}
-                <div className="flex justify-between font-semibold">
-                  <span>Total</span>
-                  <span>$ {(productAmount + surchargeAmount).toFixed(2)}</span>
-                </div>
-              </div>
+                showPayments={isEditing}
+              />
             )}
           </div>
           <FormField
