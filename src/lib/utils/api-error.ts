@@ -50,7 +50,10 @@ export function handleApiError(error: unknown) {
     const formatted = formatZodIssues(error.issues);
     console.error("Validation error:", formatted);
     return NextResponse.json(
-      { message: "Error de validación", errors: error.issues },
+      {
+        message: error.issues[0]?.message ?? "Error de validación",
+        errors: error.issues,
+      },
       { status: 400 },
     );
   }
