@@ -1,3 +1,6 @@
+// Pinned so dates look the same on any browser/OS language
+const LOCALE = "es-MX";
+
 /**
  * Converts a Date object to a local ISO date string (YYYY-MM-DD),
  * preserving the user's timezone (no UTC shift).
@@ -46,12 +49,12 @@ export function parseDateOnly(dateString: string): Date {
 }
 
 /**
- * Formats a date into a human-readable string (date + time) using the system locale.
+ * Formats a date into a human-readable string (date + time) using the es-MX locale.
  * Returns `"-"` when the input is missing or invalid.
  *
  * @param date - a Date object, an ISO datetime string, `null`, or `undefined`.
- * @returns the formatted string (locale-dependent),
- *          e.g. `"31/5/2026, 11:59:59 p. m."`, or `"-"` when input is missing/invalid.
+ * @returns the formatted string,
+ *          e.g. `"31/5/2026, 11:59:59 p.m."`, or `"-"` when input is missing/invalid.
  */
 export function formatDate(date?: string | Date | null): string {
   if (!date) return "-";
@@ -60,18 +63,18 @@ export function formatDate(date?: string | Date | null): string {
   if (Number.isNaN(parsedDate.getTime())) {
     return "-";
   }
-  return parsedDate.toLocaleString();
+  return parsedDate.toLocaleString(LOCALE);
 }
 
 /**
  * Formats a date-only value (stored at UTC midnight) without shifting the day.
  *
  * @param date - a Date object, an ISO datetime string, `null` or `undefined`.
- * @returns the local date, e.g. `"11/15/2026"`, or `"-"` when missing/invalid.
+ * @returns the local date, e.g. `"15/11/2026"`, or `"-"` when missing/invalid.
  */
 export function formatDateOnly(date?: string | Date | null): string {
   if (!date) return "-";
   const parsed = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(parsed.getTime())) return "-";
-  return parsed.toLocaleDateString(undefined, { timeZone: "UTC" });
+  return parsed.toLocaleDateString(LOCALE, { timeZone: "UTC" });
 }
