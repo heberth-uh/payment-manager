@@ -7,7 +7,7 @@ import { Customer } from "@/generated/prisma/client";
 import { GetCustomersParams } from "@/lib/api/customers";
 
 export interface CustomerContextType {
-  customers: Customer[];
+  customers: Customer[] | null;
   customer: Customer | null;
   isFetching: boolean;
   isSubmitting: boolean;

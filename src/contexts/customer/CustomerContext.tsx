@@ -14,7 +14,7 @@ import { ActionResult } from "@/lib/types";
 const CustomerContext = createContext<CustomerContextType | null>(null);
 
 export function CustomerProvider({ children }: { children: React.ReactNode }) {
-  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [customers, setCustomers] = useState<Customer[] | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -65,7 +65,7 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
       try {
         const newCustomer = await customersApi.create(data);
         setCustomer(newCustomer);
-        setCustomers((prev) => [...prev, newCustomer]);
+        setCustomers((prev) => prev && [...prev, newCustomer]);
         return { success: true, data: newCustomer };
       } catch (error) {
         return { success: false, error: handleClientError(error) };
@@ -88,8 +88,10 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
       try {
         const updatedCustomer = await customersApi.update(customerId, data);
         setCustomer(updatedCustomer);
-        setCustomers((prev) =>
-          prev.map((c) => (c.id === customerId ? updatedCustomer : c)),
+        setCustomers(
+          (prev) =>
+            prev &&
+            prev.map((c) => (c.id === customerId ? updatedCustomer : c)),
         );
         return { success: true, data: updatedCustomer };
       } catch (error) {
@@ -109,7 +111,7 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
 
       try {
         await customersApi.delete(customerId);
-        setCustomers((prev) => prev.filter((c) => c.id !== customerId));
+        setCustomers((prev) => prev && prev.filter((c) => c.id !== customerId));
         if (customer?.id === customerId) setCustomer(null);
         return { success: true };
       } catch (error) {

@@ -20,7 +20,7 @@ import { paymentsApi } from "@/lib/api/payments";
 const SaleContext = createContext<SaleContextType | null>(null);
 
 export function SaleProvider({ children }: { children: React.ReactNode }) {
-  const [sales, setSales] = useState<SaleListItem[]>([]);
+  const [sales, setSales] = useState<SaleListItem[] | null>(null);
   const [sale, setSale] = useState<SaleWithRelations | null>(null);
   const [isFetching, setIsFetching] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -29,7 +29,9 @@ export function SaleProvider({ children }: { children: React.ReactNode }) {
   // Replace the current sale and its row in the list with fresh server data
   const applySale = useCallback((updated: SaleWithRelations) => {
     setSale(updated);
-    setSales((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    setSales(
+      (prev) => prev && prev.map((s) => (s.id === updated.id ? updated : s)),
+    );
   }, []);
 
   // GET ALL
@@ -77,7 +79,7 @@ export function SaleProvider({ children }: { children: React.ReactNode }) {
       try {
         const newSale = await salesApi.create(data);
         setSale(newSale);
-        setSales((prev) => [newSale, ...prev]);
+        setSales((prev) => prev && [newSale, ...prev]);
         return { success: true, data: newSale };
       } catch (error) {
         return { success: false, error: handleClientError(error) };
@@ -117,7 +119,7 @@ export function SaleProvider({ children }: { children: React.ReactNode }) {
       setIsSubmitting(true);
       try {
         await salesApi.delete(saleId);
-        setSales((prev) => prev.filter((s) => s.id !== saleId));
+        setSales((prev) => prev && prev.filter((s) => s.id !== saleId));
         return { success: true };
       } catch (error) {
         return { success: false, error: handleClientError(error) };

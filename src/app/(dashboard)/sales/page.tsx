@@ -43,7 +43,7 @@ function SalesPage() {
         </div>
       </div>
 
-      {isFetching && sales.length === 0 ? (
+      {sales === null ? (
         <p>Cargando...</p>
       ) : sales.length === 0 ? (
         <div className="text-center p-12">
@@ -55,7 +55,7 @@ function SalesPage() {
       ) : (
         <div className="mt-4">
           <ul className="flex flex-col gap-2">
-            {sales?.map((sale) => (
+            {sales.map((sale) => (
               <li key={sale.id}>
                 <Link
                   href={`/sales/${sale.id}`}

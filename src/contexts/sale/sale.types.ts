@@ -22,7 +22,7 @@ export type SaleListItem = Prisma.SaleGetPayload<{
 }>;
 
 export interface SaleContextType {
-  sales: SaleListItem[];
+  sales: SaleListItem[] | null;
   sale: SaleWithRelations | null;
   isFetching: boolean;
   isSubmitting: boolean;

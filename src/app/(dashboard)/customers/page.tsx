@@ -100,14 +100,14 @@ function CustomersPage() {
         </Toggle>
       </div>
 
-      {isFetching && customers.length === 0 ? (
-        <p>Cargando...</p> // TODO: use a Skeleton screen
+      {customers === null ? (
+        <p>Cargando...</p>
       ) : customers.length === 0 ? (
         emptyState
       ) : (
         <div className="mt-4">
           <ul className="flex flex-col gap-2">
-            {customers?.map((customer) => (
+            {customers.map((customer) => (
               <li
                 key={customer.id}
                 className="flex justify-between items-center"
