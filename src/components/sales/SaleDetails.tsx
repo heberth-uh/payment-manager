@@ -9,6 +9,7 @@ import { Pencil, Trash } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { toast } from "sonner";
 import ProductListSection from "@/components/products/ProductListSection";
+import PaymentAge from "@/components/sales/PaymentAge";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { formatDateOnly } from "@/lib/utils/date";
 import SaleStatusBadge from "./SaleStatusBadge";
@@ -112,9 +113,19 @@ function SaleDetails({ id: saleId }: { id: string }) {
         totals={totals}
         surchargeDetail={getSurchargeDetail(sale, sale.products.length)}
       />
-      <div className="mt-4 mb-2">
-        <Label>Fecha de última venta</Label>
-        <p>{formatDateOnly(sale.lastSaleDate)}</p>
+      <div className="grid grid-cols-2">
+        <div className="mt-4 mb-2">
+          <Label>Fecha de última venta</Label>
+          <p>{formatDateOnly(sale.lastSaleDate)}</p>
+        </div>
+        <div className="mt-4 mb-2">
+          <Label>Último pago</Label>
+          {sale.status === "PENDING" ? (
+            <PaymentAge sale={sale} showPrefix={false} />
+          ) : (
+            <p>{formatDateOnly(sale.lastPaymentDate)}</p>
+          )}
+        </div>
       </div>
       <ProductListSection
         products={sale.products}
