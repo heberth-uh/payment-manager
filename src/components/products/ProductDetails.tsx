@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { formatDateOnly } from "@/lib/utils/date";
 import { ProductOrDraft } from "./types";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
+import { useSheetBusy } from "@/components/ui/SideSheet";
 
 interface ProductDetailsProps {
   product: ProductOrDraft;
@@ -26,6 +27,7 @@ function ProductDetails({ product, onEdit, closeSheet }: ProductDetailsProps) {
   );
   const { subtotal, profit } = storedTotals;
   const { profitPerUnit, marginPercent, totalCost } = computedMetrics;
+  useSheetBusy(isSubmitting);
 
   const handleDelete = async () => {
     if (!product.id) {

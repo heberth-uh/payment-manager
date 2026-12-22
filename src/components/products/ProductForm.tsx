@@ -27,7 +27,7 @@ import { useProductDraft } from "@/contexts/product/ProductDraftContext";
 import { getDirtyFields, handleNumberInputChange } from "@/lib/utils/form";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { calculateProductTotals } from "@/lib/utils/productTotals";
-import { useSheetDirty } from "@/components/ui/SideSheet";
+import { useSheetBusy, useSheetDirty } from "@/components/ui/SideSheet";
 
 interface ProductFormProps {
   saleId?: string;
@@ -64,6 +64,7 @@ function ProductForm({
   });
   const { isDirty } = form.formState;
   useSheetDirty(isDirty);
+  useSheetBusy(form.formState.isSubmitting);
 
   // Calculate profit and subtotal for real-time display
   const unitPrice = form.watch("unitPrice") || 0;

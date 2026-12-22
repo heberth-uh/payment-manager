@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Label } from "@radix-ui/react-label";
 import { formatDateOnly } from "@/lib/utils/date";
 import { PAYMENT_METHOD_LABELS } from "@/lib/labels";
+import { useSheetBusy } from "@/components/ui/SideSheet";
 
 interface PaymentDetailsProps {
   payment: Payment;
@@ -14,6 +15,7 @@ interface PaymentDetailsProps {
 }
 function PaymentDetails({ payment, closeSheet }: PaymentDetailsProps) {
   const { deletePayment, isSubmitting } = useSales();
+  useSheetBusy(isSubmitting);
 
   const handleDelete = async () => {
     const result = await deletePayment(payment.id);

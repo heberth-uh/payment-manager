@@ -23,7 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useSales } from "@/contexts/sale/SaleContext";
 import { toast } from "sonner";
-import { useSheetDirty } from "@/components/ui/SideSheet";
+import { useSheetBusy, useSheetDirty } from "@/components/ui/SideSheet";
 
 interface PaymentFormProps {
   saleId: string;
@@ -44,6 +44,7 @@ function PaymentForm({ saleId, balance, onClose }: PaymentFormProps) {
   });
   const { isDirty } = form.formState;
   useSheetDirty(isDirty);
+  useSheetBusy(form.formState.isSubmitting);
 
   const handleSave = form.handleSubmit(async (data) => {
     if (data.amount > balance) {
@@ -93,6 +94,7 @@ function PaymentForm({ saleId, balance, onClose }: PaymentFormProps) {
               type="button"
               size="sm"
               onClick={handleAutocompletePayment}
+              disabled={form.formState.isSubmitting}
               variant="outline"
             >
               Liquidar

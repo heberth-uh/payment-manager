@@ -19,9 +19,10 @@ import {
 } from "@/components/ui/sheet";
 import ConfirmDialog from "./ConfirmDialog";
 
-// Lets the sheet content report unsaved changes
+// Lets the sheet content report unsaved changes and in-flights requests
 const SheetGuardContext = createContext<{
   setDirty: (dirty: boolean) => void;
+  setBusy: (busy: boolean) => void;
 } | null>(null);
 
 /**
@@ -35,6 +36,19 @@ export function useSheetDirty(isDirty: boolean) {
     guard?.setDirty(isDirty);
     return () => guard?.setDirty(false);
   }, [guard, isDirty]);
+}
+
+/**
+ * Report an in-flight request to the enclosing SideSheet, so it can't be closed meanwhile
+ *
+ * @param isBusy - whether the content is saving or deleting
+ */
+export function useSheetBusy(isBusy: boolean) {
+  const guard = useContext(SheetGuardContext);
+  useEffect(() => {
+    guard?.setBusy(isBusy);
+    return () => guard?.setBusy(false);
+  }, [guard, isBusy]);
 }
 
 interface SideSheetProps {
@@ -59,11 +73,15 @@ export function SideSheet({
   const [open, setOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const dirtyRef = useRef(false);
+  const busyRef = useRef(false);
+  const setBusy = useCallback((busy: boolean) => {
+    busyRef.current = busy;
+  }, []);
 
   const setDirty = useCallback((dirty: boolean) => {
     dirtyRef.current = dirty;
   }, []);
-  const guard = useMemo(() => ({ setDirty }), [setDirty]);
+  const guard = useMemo(() => ({ setDirty, setBusy }), [setDirty, setBusy]);
 
   // Close without asking (after saving)
   const closeSheet = () => {
@@ -73,6 +91,8 @@ export function SideSheet({
 
   // Outside click, Esc and the X button land here; ask first if there are unsaved changes
   const handleOpenChange = (nextOpen: boolean) => {
+    // Ignore close attempts while a request is in flight
+    if (!nextOpen && busyRef.current) return;
     if (!nextOpen && dirtyRef.current) {
       setConfirmOpen(true);
       return;
