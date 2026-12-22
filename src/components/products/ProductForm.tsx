@@ -57,8 +57,8 @@ function ProductForm({
       url: "",
       note: "",
       saleDate: getTodayLocalISODate(),
-      purchasePrice: 0,
-      unitPrice: 0,
+      purchasePrice: undefined,
+      unitPrice: undefined,
       quantity: 1,
     },
   });
@@ -88,8 +88,8 @@ function ProductForm({
           url: product.url || "",
           note: product.note || "",
           saleDate: extractDateOnly(product.saleDate || new Date()),
-          purchasePrice: product.purchasePrice || 0,
-          unitPrice: product.unitPrice || 0,
+          purchasePrice: product.purchasePrice,
+          unitPrice: product.unitPrice,
           quantity: product.quantity || 1,
         });
       }
@@ -220,6 +220,7 @@ function ProductForm({
                       step="0.01"
                       placeholder="0.00"
                       {...field}
+                      value={field.value ?? ""}
                       disabled={form.formState.isSubmitting}
                       onChange={handleNumberInputChange(field.onChange)}
                     />
@@ -240,6 +241,7 @@ function ProductForm({
                       step="0.01"
                       placeholder="0.00"
                       {...field}
+                      value={field.value ?? ""}
                       disabled={form.formState.isSubmitting}
                       onChange={handleNumberInputChange(field.onChange)}
                     />
@@ -282,6 +284,7 @@ function ProductForm({
                     <Input
                       type="number"
                       {...field}
+                      value={field.value ?? ""}
                       disabled={form.formState.isSubmitting}
                       onChange={handleNumberInputChange(field.onChange)}
                     />

@@ -21,14 +21,17 @@ export function getDirtyFields<T extends FieldValues>(
 }
 
 /**
- * Handles onChange for number inputs, converting the value to number and defaulting to 0 if NaN
+ * Handles onChange for number inputs, converting the value to number and defaulting to null when empty
  *
  * @param onChange - The field onChange function from React Hook Form
  * @returns onChange handler ready to be used in type="number" inputs
  */
-export function handleNumberInputChange(onChange: (value: number) => void) {
+export function handleNumberInputChange(
+  onChange: (value: number | null) => void,
+) {
   return (e: React.ChangeEvent<HTMLInputElement>) => {
     const num = e.target.valueAsNumber;
-    onChange(isNaN(num) ? 0 : num);
+    // null, not undefined: RHF swaps undefined for the field's default value
+    onChange(isNaN(num) ? null : num);
   };
 }

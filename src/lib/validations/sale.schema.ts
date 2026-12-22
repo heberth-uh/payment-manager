@@ -69,7 +69,7 @@ export const SaleFormSchema = z
       .trim()
       .optional(),
     surchargeType: z.enum([...Object.values(SurchargeType), "NONE"]),
-    surchargeValue: z.number().optional(),
+    surchargeValue: z.number().nullable().optional(),
     customerId: z.string().min(1, "El cliente es requerido"),
     products: z.array(ProductDraftSchema).default([]),
   })

@@ -36,7 +36,7 @@ function PaymentForm({ saleId, balance, onClose }: PaymentFormProps) {
   const form = useForm<PaymentFormData>({
     resolver: zodResolver(PaymentFormSchema) as Resolver<PaymentFormData>,
     defaultValues: {
-      amount: 0,
+      amount: undefined,
       method: "CASH",
       paymentDate: getTodayLocalISODate(),
       note: "",
@@ -112,6 +112,7 @@ function PaymentForm({ saleId, balance, onClose }: PaymentFormProps) {
                     inputMode="decimal"
                     placeholder="0.00"
                     {...field}
+                    value={field.value ?? ""}
                     disabled={form.formState.isSubmitting}
                     onChange={handleNumberInputChange(field.onChange)}
                   />
