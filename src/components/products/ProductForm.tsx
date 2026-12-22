@@ -223,6 +223,15 @@ function ProductForm({
                       value={field.value ?? ""}
                       disabled={form.formState.isSubmitting}
                       onChange={handleNumberInputChange(field.onChange)}
+                      onBlur={() => {
+                        field.onBlur();
+                        // Prefill purchase price so the user only adjusts it
+                        if (field.value && !form.getValues("purchasePrice")) {
+                          form.setValue("purchasePrice", field.value, {
+                            shouldValidate: true,
+                          });
+                        }
+                      }}
                     />
                   </FormControl>
                   <FormMessage />
