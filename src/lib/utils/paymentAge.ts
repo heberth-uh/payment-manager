@@ -1,3 +1,5 @@
+import type { Sale } from "@/generated/prisma/client";
+
 export type PaymentPriority = "low" | "medium" | "high";
 
 /**
@@ -45,4 +47,24 @@ export function getLastPaymentDay(days: number) {
   else if (days < 31) return "Hace 4 semanas";
   else if (days < 60) return "Hace 1 mes";
   else return "Hace +2 meses";
+}
+
+/**
+ * Sorts sales by collection urgency: PENDING first, oldest reference date first.
+ * Non-pending sales keep their original order after them.
+ *
+ * @param sales - sales with status and payment/sale dates.
+ * @returns a new sorted array.
+ */
+export function sortByPaymentUrgency<
+  T extends Pick<Sale, "status" | "lastPaymentDate" | "lastSaleDate">,
+>(sales: T[]): T[] {
+  const reference = (s: T) =>
+    new Date(s.lastPaymentDate ?? s.lastSaleDate).getTime();
+  return [...sales].sort((a, b) => {
+    const aPending = a.status === "PENDING";
+    const bPending = b.status === "PENDING";
+    if (aPending !== bPending) return aPending ? -1 : 1;
+    return aPending ? reference(a) - reference(b) : 0;
+  });
 }
